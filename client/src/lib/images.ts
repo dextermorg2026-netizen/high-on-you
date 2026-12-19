@@ -48,7 +48,9 @@ export async function uploadImage(file: File, folder: "products" | "commissions"
     method: "POST",
     body,
   });
-  if (!res.ok) throw new Error(`${file.name} could not be uploaded. Use a JPG, PNG, WebP or HEIC photo.`);
+  // Cloudinary answers 400 for a bad file. Anything else is our setup or their service.
+  if (res.status === 400) throw new Error(`${file.name} could not be read. Use a JPG, PNG, WebP or HEIC photo.`);
+  if (!res.ok) throw new Error("Photo upload is not working right now. Please try again later.");
   const image = (await res.json()) as { secure_url: string; public_id: string; width: number; height: number };
   return { url: image.secure_url, publicId: image.public_id, width: image.width, height: image.height };
 }
