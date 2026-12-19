@@ -70,17 +70,21 @@ export const CommissionCreateRequestSchema = z.object({
         publicId: z.string().min(1),
       })
     )
-    .min(1, "At least 1 reference image is required")
-    .max(5, "Maximum 5 reference images allowed"),
+    .max(5, "Maximum 5 reference images allowed")
+    .default([]), // the spec allows a description on its own
   size: z.string().trim().min(2, "Size is required"),
   medium: z.string().trim().min(2, "Medium is required"),
   framed: z.boolean().default(false),
   deadline: z.string().optional(), // ISO date string preferred
 });
 
+export const CommissionAcceptRequestSchema = z.object({
+  addressId: z.string().min(1, "Delivery address is required"),
+});
+
 // Admin Quote Submission Schema
 export const AdminQuoteRequestSchema = z.object({
-  price: z.number().int().positive("Price must be a positive integer in paise"),
+  price: z.number().int().min(100).multipleOf(100, "Price must be in whole rupees"), // paise
   advancePercent: z.number().int().min(10).max(100).default(50),
   estimatedDays: z.number().int().positive("Estimated days must be at least 1"),
   note: z.string().trim().max(1000).optional(),
@@ -193,26 +197,34 @@ export const AdminRefundRequestSchema = z.object({
 });
 
 // Admin Commission Status Update Schema
+const CommissionStatusSchema = z.enum([
+  "submitted",
+  "quoted",
+  "accepted",
+  "rejected",
+  "expired",
+  "advance_paid",
+  "in_progress",
+  "ready",
+  "paid_full",
+  "shipped",
+  "delivered",
+  "cancelled",
+]);
+
+export const AdminCommissionListQuerySchema = z.object({
+  status: CommissionStatusSchema.optional(),
+  cursor: z.string().optional(),
+});
+
 export const AdminCommissionStatusUpdateSchema = z.object({
-  status: z.enum([
-    "submitted",
-    "quoted",
-    "accepted",
-    "rejected",
-    "expired",
-    "advance_paid",
-    "in_progress",
-    "ready",
-    "paid_full",
-    "shipped",
-    "delivered",
-    "cancelled",
-  ]),
+  status: CommissionStatusSchema,
   note: z.string().trim().max(500).optional(),
 });
 
 export const AdminProgressImageSchema = z.object({
   url: z.string().url(),
+  publicId: z.string().min(1),
   caption: z.string().trim().max(200).optional(),
 });
 
@@ -229,7 +241,7 @@ export const SiteSettingsUpdateSchema = z.object({
   codFee: z.number().int().min(0).optional(),
   commissionAdvancePercentDefault: z.number().int().min(10).max(100).optional(),
   announcementBar: z.string().max(200).optional(),
-  whatsappNumber: IndianPhoneSchema.optional(),
+  whatsappNumber: IndianPhoneSchema.or(z.literal("")).optional(),
   instagramLinks: z.array(z.string().url()).optional(),
   sizePresets: z
     .array(

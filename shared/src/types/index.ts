@@ -132,9 +132,13 @@ export interface Order {
   reservedUntil?: string; // unpaid orders hold stock until then
   source: "cart" | "commission";
   commissionId?: string;
+  commissionPart?: CommissionPart;
   createdAt: string;
   updatedAt: string;
 }
+
+/** Which of a commission's two payments an order is for. */
+export type CommissionPart = "advance" | "balance";
 
 export type CommissionStatus =
   | "submitted"
@@ -190,7 +194,11 @@ export interface CustomRequest {
   quote?: CommissionQuote;
   messages: CommissionMessage[];
   progressImages: CommissionProgressImage[];
-  orderId?: string;
+  orderId?: string; // latest payment order
+  paidOrderIds: string[];
+  amountPaid: number; // paise
+  shippingAddress?: Address;
+  tracking?: OrderTracking;
   statusHistory: StatusHistoryEntry[];
   createdAt: string;
   updatedAt: string;

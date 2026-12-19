@@ -6,6 +6,7 @@ import { settingsRouter } from "./settings";
 import { uploadsRouter } from "./uploads";
 import { meRouter } from "./me";
 import { checkoutRouter, ordersRouter, paymentsRouter } from "./orders";
+import { commissionsRouter } from "./commissions";
 import { webhooksRouter } from "./webhooks";
 import { adminRouter } from "./admin";
 
@@ -20,7 +21,7 @@ apiRouter.use("/me", meRouter);
 apiRouter.use("/checkout", checkoutRouter);
 apiRouter.use("/orders", ordersRouter);
 apiRouter.use("/payments", paymentsRouter);
+apiRouter.use("/commissions", commissionsRouter);
 apiRouter.use("/webhooks", webhooksRouter);
 apiRouter.use("/admin", adminRouter);
 
-// Phase 4: /api/v1/commissions

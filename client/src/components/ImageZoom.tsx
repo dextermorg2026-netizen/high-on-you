@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { sizedImage } from "../lib/images";
 import type { ProductImage } from "@art-store/shared";
 
 const ZOOM = 2.5;
@@ -83,7 +84,7 @@ export const ImageZoom: React.FC<ImageZoomProps> = ({ images, index, onIndexChan
           style={{ width: size, height: size }}
           className={`block ${focus ? "cursor-zoom-out" : "cursor-zoom-in"}`}
         >
-          <img src={image.url} alt={image.alt} className="w-full h-full object-contain" />
+          <img src={sizedImage(image.url, 2000)} alt={image.alt} className="w-full h-full object-contain" />
         </button>
       </div>
 

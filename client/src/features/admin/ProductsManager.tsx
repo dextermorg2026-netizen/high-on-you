@@ -3,6 +3,8 @@ import { Trash2, Plus, Eye, EyeOff, Pencil } from "lucide-react";
 import { useAdminProducts, useAdminCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from "./api";
 import { formatPaise } from "../../lib/format";
 import { Product, ProductStatus } from "@art-store/shared";
+import { ProductImagesField } from "./ProductImagesField";
+import { sizedImage } from "../../lib/images";
 import { emptyForm, formToPayload, productToForm } from "./productForm";
 
 export const ProductsManager: React.FC = () => {
@@ -15,6 +17,7 @@ export const ProductsManager: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [photoMissing, setPhotoMissing] = useState(false);
   const save = editing ? updateProduct : createProduct;
 
   // The list can be long on a phone, so bring the form into view when editing starts.
@@ -26,6 +29,7 @@ export const ProductsManager: React.FC = () => {
     createProduct.reset();
     updateProduct.reset();
     setEditing(product);
+    setPhotoMissing(false);
     setForm(product ? productToForm(product, categories?.map((c) => c.id) ?? []) : emptyForm);
     setShowForm(true);
   };
@@ -39,7 +43,8 @@ export const ProductsManager: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const payload = formToPayload(form, editing ?? undefined);
-    if (!form.title || !form.categoryId || !payload.price || !form.imageUrl) return;
+    setPhotoMissing(form.images.length === 0);
+    if (!form.title || !form.categoryId || !payload.price || form.images.length === 0) return;
 
     if (editing) {
       updateProduct.mutate({ id: editing.id, patch: payload }, { onSuccess: closeForm });
@@ -177,21 +182,11 @@ export const ProductsManager: React.FC = () => {
             </select>
           </label>
 
-          <div className="grid sm:grid-cols-2 gap-3">
-            <input
-              required
-              placeholder="Image URL (Cloudinary upload widget pending credentials)"
-              value={form.imageUrl}
-              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
-            />
-            <input
-              placeholder="Image alt text"
-              value={form.imageAlt}
-              onChange={(e) => setForm({ ...form, imageAlt: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
-            />
-          </div>
+          <ProductImagesField
+            images={form.images}
+            onChange={(update) => setForm((f) => ({ ...f, images: update(f.images) }))}
+          />
+          {photoMissing && <p className="text-xs text-danger">Add at least one photo.</p>}
 
           {save.isError && <p className="text-xs text-danger">{(save.error as Error).message}</p>}
 
@@ -212,7 +207,7 @@ export const ProductsManager: React.FC = () => {
           {products?.items.length === 0 && <p className="p-4 text-sm text-muted">No artworks yet.</p>}
           {products?.items.map((p) => (
             <div key={p.id} className="flex items-center gap-3 p-3">
-              <img src={p.images[0]?.url} alt={p.images[0]?.alt} className="w-12 h-12 rounded-lg object-cover bg-surface" />
+              <img src={sizedImage(p.images[0]?.url ?? "", 200)} alt={p.images[0]?.alt} className="w-12 h-12 rounded-lg object-cover bg-surface" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-text truncate">{p.title}</p>
                 <p className="text-xs text-muted">{formatPaise(p.price)} • Stock {p.stock} • {p.status}</p>

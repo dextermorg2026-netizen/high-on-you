@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ShoppingBag, ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
+import { sizedImage } from "../../lib/images";
 import { formatPaise } from "../../lib/format";
 import { useCartStore } from "./cartStore";
 
@@ -38,7 +39,7 @@ export const CartPage: React.FC = () => {
             {items.map(({ product, qty }) => (
               <div key={product.id} className="py-4 flex items-center gap-4">
                 <img
-                  src={product.images[0]?.url}
+                  src={sizedImage(product.images[0]?.url ?? "", 200)}
                   alt={product.images[0]?.alt ?? ""}
                   className="w-16 h-20 rounded-lg object-cover bg-surface"
                 />

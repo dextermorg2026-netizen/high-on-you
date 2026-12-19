@@ -2,18 +2,22 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, ShieldCheck, Truck, Heart } from "lucide-react";
 import { useProducts } from "./api";
+import { useSettings } from "../orders/api";
 import { ProductCard } from "../../components/ProductCard";
 
 export const HomePage: React.FC = () => {
   const { data, isLoading } = useProducts({ sort: "newest" });
+  const { data: settings } = useSettings();
   const featured = data?.items.slice(0, 4) || [];
 
   return (
     <div className="pb-20 md:pb-12 space-y-12">
       {/* Announcement Bar */}
-      <div className="bg-surface border-b border-border text-center py-2 px-4 text-xs font-medium text-muted">
-        <span>✨ Free standard shipping across India on orders above ₹1,999</span>
-      </div>
+      {settings?.announcementBar && (
+        <div className="bg-surface border-b border-border text-center py-2 px-4 text-xs font-medium text-muted">
+          <span>{settings.announcementBar}</span>
+        </div>
+      )}
 
       {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-10">

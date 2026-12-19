@@ -8,7 +8,7 @@
 | TEST-002 | Server (Unit) | Concurrency: Two orders attempt to reserve same 1-of-1 artwork | 1st transaction succeeds, 2nd transaction aborts with 409 Conflict | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
 | TEST-003 | Server (Unit) | Razorpay signature verification | Valid HMAC SHA256 passes; tampered payload rejects with 400 | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
 | TEST-004 | Server (Unit) | Razorpay webhook idempotency | Duplicate event IDs are acknowledged (200 OK) without double processing | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
-| TEST-005 | Server (Unit) | Commission state machine transitions | Valid transitions (e.g. `submitted` -> `quoted` -> `accepted`) pass; invalid transitions reject | `npm test -- server/tests/commission.test.ts` | Scheduled Phase 4 |
+| TEST-005 | Server (Unit) | Commission state machine transitions | Valid transitions (e.g. `submitted` -> `quoted` -> `accepted`) pass; invalid transitions reject | `npm test -w server` (`server/tests/commissions.test.ts`) | PASSED (2026-12-19) |
 | TEST-006 | Client (Unit) | Zustand cart store: add, remove, persist | Updates items array, persists to `localStorage`, calculates client-side count | `npm test -w client` | PASSED (7/7 tests) |
 | TEST-007 | Client (Unit) | Custom commission stepper form | Enforces validation at each step before allowing progression | `npm test -- client/src/features/commissions` | Scheduled Phase 4 |
 | TEST-008 | Client (E2E) | Browse -> Add to Cart -> Checkout (Razorpay Test Mode) | Order placed and verified in database | `npx playwright test e2e/checkout.spec.ts` | Scheduled Phase 3 |
@@ -22,6 +22,7 @@
 | TEST-016 | Client (Manual) | Load more, cart, address, checkout, Razorpay window, order confirmed by webhook | Order is confirmed and stock drops | Headless Chrome with the production build, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). A completed payment was not tested. |
 | TEST-017 | Server (Integration) | Admin order steps, cancel and refund list, admin-only access | Only valid steps allowed; stock returns once; customers get 403 | `npm test -w server` | PASSED (28/28 server tests, 2026-12-19) |
 | TEST-018 | Client (Manual) | Admin packs and ships an order at phone size | Customer sees shipped status and tracking | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
+| TEST-019 | Client (Manual) | Request, quote, accept, advance paid by webhook, at phone size | Commission becomes advance paid and shows the amount | Headless Chrome, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). Photo upload and a completed payment were not tested. |
 
 ## Static Analysis & Quality Gate Checklist
 

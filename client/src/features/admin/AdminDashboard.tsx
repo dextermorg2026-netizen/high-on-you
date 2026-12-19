@@ -3,10 +3,13 @@ import { Shield, Sparkles, ShoppingBag, Package, Lock } from "lucide-react";
 import { useAuthStore } from "../../lib/auth";
 import { ProductsManager } from "./ProductsManager";
 import { CategoriesManager } from "./CategoriesManager";
+import { CommissionsManager } from "./CommissionsManager";
+import { SettingsManager } from "./SettingsManager";
+import { useAdminCommissions } from "../commissions/api";
 import { OrdersManager } from "./OrdersManager";
 import { useAdminOrders, useAdminProducts } from "./api";
 
-type Tab = "overview" | "orders" | "artworks" | "categories";
+type Tab = "overview" | "orders" | "commissions" | "artworks" | "categories" | "settings";
 
 export const AdminDashboard: React.FC = () => {
   const { user, signInDevAdmin } = useAuthStore();
@@ -46,8 +49,10 @@ export const AdminDashboard: React.FC = () => {
         {([
           ["overview", "Overview"],
           ["orders", "Orders"],
+          ["commissions", "Commissions"],
           ["artworks", "Artworks"],
           ["categories", "Categories"],
+          ["settings", "Settings"],
         ] as [Tab, string][]).map(([key, label]) => (
           <button
             key={key}
@@ -64,7 +69,9 @@ export const AdminDashboard: React.FC = () => {
       {tab === "overview" && <OverviewTab />}
       {tab === "orders" && <OrdersManager />}
       {tab === "artworks" && <ProductsManager />}
+      {tab === "commissions" && <CommissionsManager />}
       {tab === "categories" && <CategoriesManager />}
+      {tab === "settings" && <SettingsManager />}
     </div>
   );
 };
@@ -73,6 +80,8 @@ const OverviewTab: React.FC = () => {
   const { data: products } = useAdminProducts();
   const { data: toPack } = useAdminOrders("confirmed");
   const { data: refunds } = useAdminOrders("refund");
+  const { data: requests } = useAdminCommissions("submitted");
+  const newRequests = requests?.pages[0];
   const firstPage = toPack?.pages[0];
   const refundCount = refunds?.pages[0]?.items.length ?? 0;
   const activeCount = products?.items.filter((p) => p.status === "published").length ?? 0;
@@ -81,11 +90,12 @@ const OverviewTab: React.FC = () => {
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div className="p-5 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted">Pending Commissions</span>
+          <span className="text-xs font-medium text-muted">Commissions to Quote</span>
           <Sparkles className="w-4 h-4 text-pink-deep" />
         </div>
-        <p className="text-2xl font-serif text-text mt-2 font-semibold">—</p>
-        <p className="text-[11px] text-muted mt-1">Wired up in the commissions phase</p>
+        <p className="text-2xl font-serif text-text mt-2 font-semibold">
+          {newRequests ? `${newRequests.items.length}${newRequests.nextCursor ? "+" : ""}` : "—"}
+        </p>
       </div>
 
       <div className="p-5 rounded-2xl bg-surface border border-border">

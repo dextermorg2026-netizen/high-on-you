@@ -20,6 +20,8 @@ export async function listAllOrders(query: AdminOrderQuery): Promise<PaginatedRe
   } else if (query.status) {
     where.push({ field: "status", op: "==", value: query.status });
   }
+  // Commission payments are handled on the commission itself; only their refunds are listed here.
+  if (!query.needsRefund) where.push({ field: "source", op: "==", value: "cart" });
   const docs = await getDb().list<Order>(ORDERS, {
     where,
     orderByField: "createdAt",

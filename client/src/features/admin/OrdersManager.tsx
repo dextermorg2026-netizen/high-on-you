@@ -4,6 +4,7 @@ import type { Order, OrderStatus } from "@art-store/shared";
 import { formatPaise } from "../../lib/format";
 import { OrderTotals } from "../checkout/OrderTotals";
 import { formatDate, StatusBadge, statusLabel } from "../orders/orderStatus";
+import { ShipForm } from "./ShipForm";
 import { OrderFilter, useAdminOrders, useChangeOrderStatus, useShipOrder } from "./api";
 
 const FILTERS: Array<[OrderFilter, string]> = [
@@ -76,6 +77,7 @@ export const OrdersManager: React.FC = () => {
 
 const OrderCard: React.FC<{ order: Order }> = ({ order }) => {
   const change = useChangeOrderStatus();
+  const ship = useShipOrder();
   const [step, setStep] = useState<"ship" | "cancel" | null>(null);
   const next = nextOrderStatuses(order);
   const a = order.shippingAddress;
@@ -134,7 +136,7 @@ const OrderCard: React.FC<{ order: Order }> = ({ order }) => {
           </p>
         )}
 
-        {change.isError && <p className="text-danger">{change.error.message}</p>}
+        {(change.error ?? ship.error) && <p className="text-danger">{(change.error ?? ship.error)?.message}</p>}
 
         {step === null && next.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -175,7 +177,13 @@ const OrderCard: React.FC<{ order: Order }> = ({ order }) => {
           </div>
         )}
 
-        {step === "ship" && <ShipForm orderId={order.id} onClose={() => setStep(null)} />}
+        {step === "ship" && (
+          <ShipForm
+            busy={ship.isPending}
+            onSubmit={(tracking) => ship.mutate({ id: order.id, ...tracking })}
+            onClose={() => setStep(null)}
+          />
+        )}
 
         {step === "cancel" && (
           <div className="space-y-3">
@@ -204,61 +212,5 @@ const OrderCard: React.FC<{ order: Order }> = ({ order }) => {
         )}
       </div>
     </details>
-  );
-};
-
-const ShipForm: React.FC<{ orderId: string; onClose: () => void }> = ({ orderId, onClose }) => {
-  const ship = useShipOrder();
-  const [form, setForm] = useState({ courier: "", trackingId: "", url: "" });
-  const inputClass = "mt-1 w-full px-3 py-2.5 rounded-lg border border-border text-base";
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    ship.mutate({ id: orderId, courier: form.courier, trackingId: form.trackingId, url: form.url || undefined });
-  };
-
-  return (
-    <form onSubmit={submit} className="space-y-3">
-      <label className="block text-text">
-        Courier
-        <input
-          required
-          minLength={2}
-          value={form.courier}
-          onChange={(e) => setForm({ ...form, courier: e.target.value })}
-          className={inputClass}
-        />
-      </label>
-      <label className="block text-text">
-        Tracking number
-        <input
-          required
-          minLength={2}
-          value={form.trackingId}
-          onChange={(e) => setForm({ ...form, trackingId: e.target.value })}
-          className={inputClass}
-        />
-      </label>
-      <label className="block text-text">
-        Tracking link (optional)
-        <input
-          type="url"
-          pattern="https://.*"
-          title="A link starting with https://"
-          value={form.url}
-          onChange={(e) => setForm({ ...form, url: e.target.value })}
-          className={inputClass}
-        />
-      </label>
-      {ship.isError && <p className="text-danger">{ship.error.message}</p>}
-      <div className="flex gap-2">
-        <button type="submit" disabled={ship.isPending} className={`${buttonClass} bg-pink-deep text-white`}>
-          {ship.isPending ? "Saving..." : "Mark as shipped"}
-        </button>
-        <button type="button" onClick={onClose} className={`${buttonClass} border border-border text-text`}>
-          Back
-        </button>
-      </div>
-    </form>
   );
 };

@@ -13,8 +13,7 @@ export interface ProductFormState {
   height: string;
   unit: "cm" | "in";
   framed: boolean;
-  imageUrl: string;
-  imageAlt: string;
+  images: ProductImage[];
 }
 
 export const emptyForm: ProductFormState = {
@@ -29,12 +28,10 @@ export const emptyForm: ProductFormState = {
   height: "",
   unit: "cm",
   framed: false,
-  imageUrl: "",
-  imageAlt: "",
+  images: [],
 };
 
 export function productToForm(product: Product, categoryIds: string[]): ProductFormState {
-  const cover = product.images[0];
   return {
     title: product.title,
     description: product.description,
@@ -48,23 +45,16 @@ export function productToForm(product: Product, categoryIds: string[]): ProductF
     height: String(product.dimensions.height),
     unit: product.dimensions.unit,
     framed: product.framed,
-    imageUrl: cover?.url ?? "",
-    imageAlt: cover?.alt ?? "",
+    images: product.images,
   };
 }
 
 /**
- * Builds the API payload. Pass the product being edited so that images the form
- * does not show, and the cover's upload details, are kept.
+ * Builds the API payload. Pass the product being edited so that only a changed
+ * stock or status is sent.
  */
 export function formToPayload(form: ProductFormState, existing?: Product) {
   const stock = parseInt(form.stock, 10);
-  const oldCover = existing?.images[0];
-  const alt = form.imageAlt || form.title;
-  const cover: ProductImage =
-    oldCover && oldCover.url === form.imageUrl
-      ? { ...oldCover, alt }
-      : { url: form.imageUrl, publicId: `manual/${Date.now()}`, width: 800, height: 1000, alt };
 
   const nextStock = Number.isNaN(stock) ? 1 : stock; // 0 is valid and means sold out
 
@@ -83,6 +73,6 @@ export function formToPayload(form: ProductFormState, existing?: Product) {
       height: parseFloat(form.height) || 40,
       unit: form.unit,
     },
-    images: [cover, ...(existing?.images.slice(1) ?? [])],
+    images: form.images.map((image) => ({ ...image, alt: image.alt.trim() || form.title })),
   };
 }

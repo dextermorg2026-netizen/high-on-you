@@ -88,6 +88,8 @@ function useStoreOrder() {
     // Placing or cancelling an order changes stock.
     qc.invalidateQueries({ queryKey: ["products"] });
     qc.invalidateQueries({ queryKey: ["product"] });
+    qc.invalidateQueries({ queryKey: ["commission"] });
+    qc.invalidateQueries({ queryKey: ["commissions"] });
   };
 }
 

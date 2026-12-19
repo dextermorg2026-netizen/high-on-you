@@ -31,12 +31,17 @@ export const OrderPage: React.FC = () => {
         <>
           <header className="space-y-2">
             <h1 className="text-2xl sm:text-3xl font-serif text-text">
-              {order.status === "confirmed" ? "Thank you! Your order is confirmed" : `Order ${order.orderNumber}`}
+              {order.status === "confirmed" ? order.commissionId ? "Thank you! We have your payment" : "Thank you! Your order is confirmed" : `Order ${order.orderNumber}`}
             </h1>
             <p className="text-sm text-muted">
               {order.orderNumber} · {formatDate(order.createdAt)}
             </p>
             <StatusBadge status={order.status} />
+            {order.commissionId && (
+              <Link to={`/commissions/${order.commissionId}`} className="block text-sm font-medium text-pink-deep">
+                View your custom artwork
+              </Link>
+            )}
           </header>
 
           {order.status === "pending_payment" && (
@@ -127,7 +132,7 @@ const PendingPayment: React.FC<{ order: Order; waiting: boolean; onReturned: () 
     return (
       <p className="p-4 rounded-2xl border border-border bg-surface text-sm text-text">
         The time to pay for this order has run out. If the artwork is still available, you can order it again from
-        the shop.
+        the shop. For custom artwork, start the payment again from its page.
       </p>
     );
   }

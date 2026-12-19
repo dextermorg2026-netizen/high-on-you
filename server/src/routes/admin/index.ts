@@ -3,6 +3,7 @@ import { requireAuth, requireAdmin } from "../../middleware/auth";
 import { adminProductsRouter } from "./products";
 import { adminCategoriesRouter } from "./categories";
 import { adminOrdersRouter } from "./orders";
+import { adminCommissionsRouter } from "./commissions";
 import { adminSettingsRouter } from "./settings";
 
 export const adminRouter = Router();
@@ -13,4 +14,5 @@ adminRouter.use(requireAuth, requireAdmin);
 adminRouter.use("/products", adminProductsRouter);
 adminRouter.use("/categories", adminCategoriesRouter);
 adminRouter.use("/orders", adminOrdersRouter);
+adminRouter.use("/commissions", adminCommissionsRouter);
 adminRouter.use("/settings", adminSettingsRouter);

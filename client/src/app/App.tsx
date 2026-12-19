@@ -7,6 +7,7 @@ import { HomePage } from "../features/catalog/HomePage";
 import { ShopPage } from "../features/catalog/ShopPage";
 import { ProductPage } from "../features/catalog/ProductPage";
 import { CommissionPage } from "../features/commissions/CommissionPage";
+import { CommissionDetailPage } from "../features/commissions/CommissionDetailPage";
 import { CartPage } from "../features/cart/CartPage";
 import { CheckoutPage } from "../features/checkout/CheckoutPage";
 import { OrdersPage } from "../features/orders/OrdersPage";
@@ -38,6 +39,7 @@ export const App: React.FC = () => {
               <Route path="/shop" element={<ShopPage />} />
               <Route path="/shop/:slug" element={<ProductPage />} />
               <Route path="/commissions/new" element={<CommissionPage />} />
+              <Route path="/commissions/:id" element={<CommissionDetailPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<OrdersPage />} />

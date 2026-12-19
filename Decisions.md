@@ -55,3 +55,10 @@
 - **Context:** A webhook can be late, missed, or not set up (as in local development). Releasing stock for an order that was paid would oversell it.
 - **Decision:** One repeat-safe function, `confirmPayment`, records every payment. The webhook calls it, and the server also asks Razorpay when a customer returns from paying, opens a pending order, or an order expires.
 - **Consequences:** A missed webhook no longer loses a paid order. Viewing a pending order makes one extra Razorpay request.
+
+## DEC-009: Commission Payments Are Ordinary Orders
+- **Date:** 2026-12-19
+- **Status:** Accepted
+- **Context:** A commission has up to two payments (advance and balance). Both need the same Razorpay, webhook, expiry and refund handling as shop orders.
+- **Decision:** Each payment creates an order with `source: "commission"`. Confirming it moves the commission forward in the same transaction, and only if that payment is still due. Quoted prices include delivery, and advances round up to a whole rupee.
+- **Consequences:** There is one payment path to maintain. Duplicate or late commission payments are flagged for refund. Commission orders are left out of the admin packing list.

@@ -40,12 +40,10 @@ test("unchanged stock and status are not sent, so a sale made meanwhile is kept"
   assert.deepEqual([restocked.stock, restocked.status], [2, "published"]);
 });
 
-test("replacing the cover keeps the other images", () => {
-  const form = { ...productToForm(product, ["cat1"]), imageUrl: "https://example.com/new.jpg" };
-  const { images } = formToPayload(form, product);
-  assert.equal(images[0].url, "https://example.com/new.jpg");
-  assert.notEqual(images[0].publicId, "art/a");
-  assert.deepEqual(images.slice(1), product.images.slice(1));
+test("photos keep their order, and blank descriptions use the title", () => {
+  const [front, side] = product.images;
+  const form = { ...productToForm(product, ["cat1"]), images: [{ ...side, alt: " " }, front] };
+  assert.deepEqual(formToPayload(form, product).images, [{ ...side, alt: "Sunset" }, front]);
 });
 
 test("an unknown category is cleared so a valid one must be chosen", () => {

@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { CheckoutQuote, Order, PaymentMethod, Product } from "@art-store/shared";
+import { CheckoutQuote, CustomRequest, Order, PaymentMethod, Product } from "@art-store/shared";
 import { Doc, getDb, Transaction } from "../lib/db";
 import { httpError } from "../lib/httpError";
 import { CapturedPayment, paymentGateway } from "../lib/razorpay";
@@ -10,11 +10,26 @@ import { getProfile } from "./userService";
 import { sendOrderConfirmation } from "./orderEmails";
 
 export const ORDERS = "orders";
+export const COMMISSIONS = "customRequests";
 const PRODUCTS = "products";
 const COUNTERS = "counters";
 
 /** How long unpaid orders hold their artworks. */
 export const RESERVATION_MINUTES = 30;
+
+export function reservationEnd(from: Date): string {
+  return new Date(from.getTime() + RESERVATION_MINUTES * 60_000).toISOString();
+}
+
+/** Next number in a yearly series, such as VB-2026-0001. Call before any write in the transaction. */
+export async function nextNumber(tx: Transaction, series: string, prefix: string): Promise<string> {
+  const year = new Date().getFullYear();
+  const counterId = `${series}-${year}`;
+  const counter = await tx.get<{ value: number }>(COUNTERS, counterId);
+  const value = (counter?.data.value ?? 0) + 1;
+  tx.set(COUNTERS, counterId, { value });
+  return `${prefix}-${year}-${String(value).padStart(4, "0")}`;
+}
 
 async function loadProducts(
   get: (id: string) => Promise<Doc<Product> | null>,
@@ -90,21 +105,18 @@ export async function createOrder(
   const id = crypto.randomUUID();
   const now = new Date();
   const at = now.toISOString();
-  const year = now.getFullYear();
-  const counterId = `orders-${year}`;
   const isCod = input.paymentMethod === "cod";
 
   // Stock check, stock reservation and order creation succeed or fail together.
   const order = await getDb().runTransaction(async (tx) => {
-    const counter = await tx.get<{ value: number }>(COUNTERS, counterId);
     const products = await loadProducts((pid) => tx.get<Product>(PRODUCTS, pid), lines);
     const quote = priceCart(lines, products, settings, input.paymentMethod);
 
-    const number = (counter?.data.value ?? 0) + 1;
+    const orderNumber = await nextNumber(tx, "orders", "VB");
     const status = isCod ? "confirmed" : "pending_payment";
     const created: Order = {
       id,
-      orderNumber: `VB-${year}-${String(number).padStart(4, "0")}`,
+      orderNumber,
       userId: user.uid,
       ...quote,
       shippingAddress: address,
@@ -112,11 +124,10 @@ export async function createOrder(
       status,
       statusHistory: [{ status, at }],
       source: "cart",
-      ...(isCod ? {} : { reservedUntil: new Date(now.getTime() + RESERVATION_MINUTES * 60_000).toISOString() }),
+      ...(isCod ? {} : { reservedUntil: reservationEnd(now) }),
       createdAt: at,
       updatedAt: at,
     };
-    tx.set(COUNTERS, counterId, { value: number });
     takeStock(tx, created, products, at);
     tx.set(ORDERS, id, created);
     return created;
@@ -127,7 +138,12 @@ export async function createOrder(
     return order;
   }
 
-  // Outside the transaction: Firestore may retry it, which would create duplicates.
+  return startPayment(order);
+}
+
+/** Creates the Razorpay order. Never inside a transaction: a retry would create duplicates. */
+export async function startPayment(order: Order): Promise<Order> {
+  const { id } = order;
   try {
     const razorpayOrderId = await paymentGateway.createOrder(order.total, order.id);
     const { data } = await getDb().update<Order>(ORDERS, id, { payment: { ...order.payment, razorpayOrderId } });
@@ -175,6 +191,8 @@ export async function confirmPayment(orderId: string, payment: CapturedPayment):
       payment: { ...current.payment, status: "paid", razorpayPaymentId: payment.id },
     };
 
+    if (current.source === "commission") return settleCommission(tx, paid, at);
+
     if (current.status === "pending_payment") {
       const confirmed = withStatus(paid, "confirmed", at);
       tx.set(ORDERS, orderId, confirmed);
@@ -201,6 +219,37 @@ export async function confirmPayment(orderId: string, payment: CapturedPayment):
 
   if (newlyConfirmed) await sendOrderConfirmation(order);
   return order;
+}
+
+/** Confirms a commission payment and moves the commission on, in the same transaction. */
+async function settleCommission(
+  tx: Transaction,
+  paid: Order,
+  at: string
+): Promise<{ order: Order; newlyConfirmed: boolean }> {
+  const doc = await tx.get<CustomRequest>(COMMISSIONS, paid.commissionId ?? "");
+  const isAdvance = paid.commissionPart === "advance";
+  if (doc?.data.status !== (isAdvance ? "accepted" : "ready")) {
+    // Already paid with another order, or cancelled meanwhile.
+    console.error(`[Orders] REFUND NEEDED: ${paid.orderNumber} was not due when it was paid.`);
+    const note = "Paid when no payment was due. Refund needed.";
+    const refundNeeded = withStatus(paid, "cancelled", at, note);
+    tx.set(ORDERS, paid.id, refundNeeded);
+    return { order: refundNeeded, newlyConfirmed: false };
+  }
+  const commission = doc.data;
+  const status = isAdvance ? "advance_paid" : "paid_full";
+  const confirmed = withStatus(paid, "confirmed", at);
+  tx.set(ORDERS, paid.id, confirmed);
+  tx.set<CustomRequest>(COMMISSIONS, doc.id, {
+    ...commission,
+    status,
+    statusHistory: [...commission.statusHistory, { status, at }],
+    paidOrderIds: [...commission.paidOrderIds, paid.id],
+    amountPaid: commission.amountPaid + paid.total,
+    updatedAt: at,
+  });
+  return { order: confirmed, newlyConfirmed: true };
 }
 
 /** Asks Razorpay whether a pending order has been paid, in case the webhook is late or missed. */

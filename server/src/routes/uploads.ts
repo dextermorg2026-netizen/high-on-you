@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth";
 import { validateBody } from "../middleware/validate";
 import { UploadSignRequestSchema } from "@art-store/shared";
+import { httpError } from "../lib/httpError";
 import { signUpload } from "../services/uploadService";
 
 export const uploadsRouter = Router();
@@ -23,6 +24,9 @@ uploadsRouter.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { folder } = req.body as { folder: "products" | "commissions" };
+      if (folder === "products" && !req.user?.admin) {
+        throw httpError(403, "FORBIDDEN", "Only the artist can upload shop images.");
+      }
       const params = signUpload(folder);
       res.json({ data: params });
     } catch (err) {

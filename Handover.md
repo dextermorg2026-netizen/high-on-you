@@ -37,13 +37,19 @@
   - Client: cart quantities and removal, checkout, My Orders, order page with retry and cancel, "load more" in the shop.
 
 - **Admin orders (part of FEAT-05) - Built:** list by status, pack, ship with tracking, deliver, cancel, and a "Refund needed" list. Refunds are made in the Razorpay dashboard, then marked as refunded here.
+- **Phase 4: Commissions (FEAT-04) - Built:** request form, quotes, accept or decline, advance and balance payments, messages, progress photos, shipping, and an admin inbox. Each payment is an ordinary order linked by `commissionId`.
+- **Settings screen (part of FEAT-05) - Built:** pause store, shipping, cash on delivery, advance, announcement, WhatsApp number, mediums.
+- **Photo upload - Built, not tested:** signed for format and folder, 10 MB limit in the browser, several photos per artwork. Needs Cloudinary credentials.
 
 ## 5. Pending Work
-- **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today).
-- **Rest of FEAT-05:** settings screen (shipping fee, COD, pause store), revenue stats, packing slips, emails when an order ships.
+- **Photo upload:** test with real Cloudinary credentials. Until then the artwork form also accepts a pasted photo link. The 10 MB limit is checked in the browser only; Cloudinary's free plan enforces the same limit.
+- **Size presets:** not editable in the settings screen yet.
+- **Rest of FEAT-05:** revenue stats, packing slips, emails when a shop order ships.
+- **Artist emails:** set `ADMIN_EMAIL` in `server/.env` to receive commission requests and messages.
+- **Real sign-in:** the client still uses the development sign-in. Firebase sign-in code must replace it.
+- **Policy pages:** Privacy, Terms, Shipping and Returns, About and Contact need content from the owner. Razorpay requires them.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
-- **Cloudinary:** signed uploads do not yet restrict file format or size, which the spec requires.
 - **Firestore:** deploy rules and indexes once the Firebase project exists: `firebase deploy --only firestore`.
 - **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
@@ -56,5 +62,6 @@
 - **Whole-rupee prices:** The owner only charges whole rupees, so the admin price field rejects paise. Amounts are still stored as integer paise, which Razorpay requires.
 
 ## 7. Exact Next Steps for Next Session
-1. Add image upload with format and size limits (needs Cloudinary credentials to test).
-2. Start FEAT-04 (commissions).
+1. Test photo upload with Cloudinary credentials.
+2. Add Firebase sign-in once the project exists.
+3. Write the policy pages with the owner.

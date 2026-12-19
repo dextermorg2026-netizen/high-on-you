@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Product } from "@art-store/shared";
+import { sizedImage } from "../lib/images";
 import { formatPaise } from "../lib/format";
 
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
@@ -15,7 +16,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       <div className="relative aspect-[4/5] bg-surface overflow-hidden">
         {cover ? (
           <img
-            src={cover.url}
+            src={sizedImage(cover.url, 600)}
             alt={cover.alt}
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"

@@ -1,5 +1,6 @@
 import React from "react";
 import type { CheckoutQuote } from "@art-store/shared";
+import { sizedImage } from "../../lib/images";
 import { formatPaise } from "../../lib/format";
 
 type Totals = Omit<CheckoutQuote, "codFee"> & { codFee?: number };
@@ -11,7 +12,7 @@ export const OrderTotals: React.FC<Totals> = ({ items, subtotal, shippingFee, co
       {items.map((i) => (
         <li key={i.productId} className="flex items-center gap-3">
           {i.imageSnapshot && (
-            <img src={i.imageSnapshot} alt="" className="w-12 h-14 rounded-lg object-cover bg-surface" />
+            <img src={sizedImage(i.imageSnapshot, 200)} alt="" className="w-12 h-14 rounded-lg object-cover bg-surface" />
           )}
           <span className="flex-1 min-w-0 text-text">
             {i.titleSnapshot}

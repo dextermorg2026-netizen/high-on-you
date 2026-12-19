@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShieldCheck, Truck, ArrowLeft, ZoomIn } from "lucide-react";
 import { useProduct } from "./api";
+import { sizedImage } from "../../lib/images";
 import { formatPaise } from "../../lib/format";
 import { ImageZoom } from "../../components/ImageZoom";
 import { useCartStore } from "../cart/cartStore";
@@ -45,7 +46,7 @@ export const ProductPage: React.FC = () => {
                 aria-label="View larger image"
                 className="relative block w-full h-full cursor-zoom-in"
               >
-                <img src={image.url} alt={image.alt} className="w-full h-full object-cover" />
+                <img src={sizedImage(image.url, 1200)} alt={image.alt} className="w-full h-full object-cover" />
                 <span className="absolute bottom-3 right-3 w-10 h-10 inline-flex items-center justify-center rounded-full bg-white/90 border border-border text-text">
                   <ZoomIn className="w-5 h-5" />
                 </span>
@@ -62,7 +63,7 @@ export const ProductPage: React.FC = () => {
                     i === activeImage ? "border-pink-deep" : "border-transparent"
                   }`}
                 >
-                  <img src={img.url} alt={img.alt} className="w-full h-full object-cover" />
+                  <img src={sizedImage(img.url, 200)} alt={img.alt} className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
