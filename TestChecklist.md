@@ -25,6 +25,7 @@
 | TEST-019 | Client (Manual) | Request, quote, accept, advance paid by webhook, at phone size | Commission becomes advance paid and shows the amount | Headless Chrome, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). Photo upload and a completed payment were not tested. |
 | TEST-020 | Client (Manual) | Full UI pass: 16 flows, then layout, image and label checks on 16 screens at phone and desktop size | No broken flows or layouts | Headless Chrome against a copy of local data | PASSED except policy links, which have no pages yet (2026-12-19). Photo upload not tested. |
 | TEST-021 | Client (Manual) | Redesign: repeat TEST-020, plus 6 pages at 320, 390, 768 and 1440 px wide | No broken flows, sideways scrolling, broken images or small controls | Headless Chrome against a copy of local data | PASSED except policy links, which have no pages yet (2026-12-19) |
+| TEST-022 | Client (Manual) | Sign in during a custom request, from photos, at checkout and in orders; sign out; customer opens dashboard; TEST-020 again | Nothing typed is lost; the page continues in place; customers are refused | Headless Chrome, test accounts, copy of local data | PASSED except policy links (2026-12-19). Real Google sign-in not tested. |
 
 ## Static Analysis & Quality Gate Checklist
 

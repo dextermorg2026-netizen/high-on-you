@@ -42,11 +42,11 @@
 - **Photo upload - Built, not tested:** signed for format and folder, 10 MB limit in the browser, several photos per artwork. Needs Cloudinary credentials.
 
 ## 5. Pending Work
-- **Photo upload:** test with real Cloudinary credentials. Until then the artwork form also accepts a pasted photo link. The 10 MB limit is checked in the browser only; Cloudinary's free plan enforces the same limit.
+- **Photo upload:** Cloudinary accepts the key, but the key lacks permission to create images (403 on 2026-12-19). Retest after the owner changes it.
 - **Size presets:** not editable in the settings screen yet.
 - **Rest of FEAT-05:** revenue stats, packing slips, emails when a shop order ships.
 - **Artist emails:** set `ADMIN_EMAIL` in `server/.env` to receive commission requests and messages.
-- **Real sign-in:** the client still uses the development sign-in. Firebase sign-in code must replace it.
+- **Real sign-in:** Google sign-in is built but not yet tested with the real project (`vybs-studio`). It turns on when `VITE_FIREBASE_API_KEY` is set in `client/.env`; the server also needs the service account. Until then both use test accounts. To give someone the dashboard, they sign in once, then run `npm run make-admin -w server -- their@email`.
 - **Policy pages:** Privacy, Terms, Shipping and Returns, About and Contact need content from the owner. Razorpay requires them.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.

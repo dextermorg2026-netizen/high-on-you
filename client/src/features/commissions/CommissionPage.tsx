@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
+import { SignInDialog } from "../../components/SignIn";
 import { PageBand } from "../../components/PageBand";
 import { UploadButton } from "../../components/UploadButton";
 import { useAuthStore } from "../../lib/auth";
 import { sizedImage } from "../../lib/images";
 import { useSettings } from "../orders/api";
-import { formatDate, SignInPrompt } from "../orders/orderStatus";
+import { formatDate } from "../orders/orderStatus";
 import { NewCommission, useCreateCommission } from "./api";
 
-const STEPS = ["Photos", "Your idea", "Details", "Review"];
+const STEPS = ["Your idea", "Details", "Photos", "Review"];
 const MAX_PHOTOS = 5;
 const MIN_DESCRIPTION = 10;
 const CUSTOM = "custom";
@@ -36,6 +37,8 @@ export const CommissionPage: React.FC = () => {
   const [medium, setMedium] = useState("");
   const [framed, setFramed] = useState(false);
   const [deadline, setDeadline] = useState("");
+  // Signing in is only needed to upload photos and to send.
+  const [askingFor, setAskingFor] = useState<"photos" | "sending" | null>(null);
 
   // Tell keyboard and screen reader users that the step has changed.
   const firstRender = useRef(true);
@@ -47,11 +50,11 @@ export const CommissionPage: React.FC = () => {
   const size =
     sizeChoice !== CUSTOM ? sizeChoice : Number(width) > 0 && Number(height) > 0 ? `${width} x ${height} cm` : "";
   const problem =
-    step === 1 && description.trim().length < MIN_DESCRIPTION
+    step === 0 && description.trim().length < MIN_DESCRIPTION
       ? "Please describe your idea in a sentence or two."
-      : step === 2 && !size
+      : step === 1 && !size
         ? "Please choose a size."
-        : step === 2 && !medium
+        : step === 1 && !medium
           ? "Please choose a medium."
           : null;
   const [showProblem, setShowProblem] = useState(false);
@@ -71,6 +74,11 @@ export const CommissionPage: React.FC = () => {
       goTo(step + 1);
       return;
     }
+    if (user) send();
+    else setAskingFor("sending");
+  };
+
+  const send = () =>
     create.mutate(
       {
         description: description.trim(),
@@ -82,7 +90,6 @@ export const CommissionPage: React.FC = () => {
       },
       { onSuccess: (c) => navigate(`/commissions/${c.id}`, { replace: true }) }
     );
-  };
 
   return (
     <>
@@ -92,9 +99,22 @@ export const CommissionPage: React.FC = () => {
         tone="sun"
       />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      {!user ? (
-        <SignInPrompt text="Sign in to send a request, so we can share your quote with you." />
-      ) : settings && !settings.storeOpen ? (
+      {askingFor && (
+        <SignInDialog
+          title={askingFor === "sending" ? "Almost done" : "Add your photos"}
+          text={
+            askingFor === "sending"
+              ? "Sign in so Vybhavi can send you her price. Your request is sent straight after."
+              : "Sign in to add photos. Everything you have typed stays here."
+          }
+          onClose={() => setAskingFor(null)}
+          onSignedIn={() => {
+            setAskingFor(null);
+            if (askingFor === "sending") send();
+          }}
+        />
+      )}
+      {settings && !settings.storeOpen ? (
         <p className="p-8 rounded-2xl border border-border bg-surface text-center text-sm text-text">
           Vybhavi is taking a short break from new requests. Please check back soon.
         </p>
@@ -113,18 +133,6 @@ export const CommissionPage: React.FC = () => {
           </div>
 
           {step === 0 && (
-            <div className="space-y-4">
-              <p className="text-muted">Add up to {MAX_PHOTOS} reference photos. You can skip this step.</p>
-              <PhotoList photos={photos} onRemove={(id) => setPhotos(photos.filter((p) => p.publicId !== id))} />
-              <UploadButton
-                folder="commissions"
-                remaining={MAX_PHOTOS - photos.length}
-                onUploaded={({ url, publicId }) => setPhotos((all) => [...all, { url, publicId }])}
-              />
-            </div>
-          )}
-
-          {step === 1 && (
             <label className="block text-text">
               What would you like painted?
               <textarea
@@ -138,7 +146,7 @@ export const CommissionPage: React.FC = () => {
             </label>
           )}
 
-          {step === 2 && (
+          {step === 1 && (
             <div className="space-y-4">
               <label className="block text-text">
                 Size
@@ -210,6 +218,28 @@ export const CommissionPage: React.FC = () => {
                   className={inputClass}
                 />
               </label>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <p className="text-muted">Add up to {MAX_PHOTOS} reference photos. You can skip this step.</p>
+              <PhotoList photos={photos} onRemove={(id) => setPhotos(photos.filter((p) => p.publicId !== id))} />
+              {user ? (
+                <UploadButton
+                  folder="commissions"
+                  remaining={MAX_PHOTOS - photos.length}
+                  onUploaded={({ url, publicId }) => setPhotos((all) => [...all, { url, publicId }])}
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAskingFor("photos")}
+                  className="touch-target w-full px-4 py-3 rounded-full border-2 border-border font-bold text-text hover:bg-surface"
+                >
+                  Sign in to add photos
+                </button>
+              )}
             </div>
           )}
 

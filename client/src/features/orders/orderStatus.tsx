@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import type { OrderStatus } from "@art-store/shared";
 
 const LABELS: Record<OrderStatus, string> = {
@@ -33,12 +32,3 @@ export const StatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) => {
     </span>
   );
 };
-
-export const SignInPrompt: React.FC<{ text?: string }> = ({ text = "Sign in to see your orders." }) => (
-  <div className="rounded-2xl border border-border bg-surface p-10 text-center space-y-4">
-    <p className="text-sm text-muted">{text}</p>
-    <Link to="/account" className="inline-block px-6 py-3 rounded-full bg-pink-deep text-white text-sm font-medium">
-      Go to sign in
-    </Link>
-  </div>
-);

@@ -5,7 +5,8 @@ import type { Order } from "@art-store/shared";
 import { useAuthStore } from "../../lib/auth";
 import { OrderTotals } from "../checkout/OrderTotals";
 import { useCancelOrder, useOrder, usePayOrder } from "./api";
-import { formatDate, SignInPrompt, StatusBadge, statusLabel } from "./orderStatus";
+import { formatDate, StatusBadge, statusLabel } from "./orderStatus";
+import { SignInPrompt } from "../../components/SignIn";
 
 export const OrderPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();

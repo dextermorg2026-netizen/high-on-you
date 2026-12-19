@@ -6,7 +6,8 @@ import { formatPaise } from "../../lib/format";
 import { useCommissions } from "../commissions/api";
 import { CommissionBadge } from "../commissions/shared";
 import { useOrders } from "./api";
-import { formatDate, SignInPrompt, StatusBadge } from "./orderStatus";
+import { formatDate, StatusBadge } from "./orderStatus";
+import { SignInPrompt } from "../../components/SignIn";
 
 export const OrdersPage: React.FC = () => {
   const user = useAuthStore((s) => s.user);

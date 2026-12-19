@@ -69,3 +69,10 @@
 - **Context:** The owner wants a modern, vibrant site. `PROJECT_SPEC.md` section 5 asks for a minimal pastel design.
 - **Decision:** Use hot pink, cobalt, marigold and green, with bold headings, paint drips under coloured headings and coloured mats around artworks. This replaces section 5's palette, fonts and "subtle" styling. Mobile-first layout, 44px touch targets and reduced-motion support stay.
 - **Consequences:** The spec's design section is out of date until the owner approves editing it.
+
+## DEC-011: Ask for Sign-In as Late as Possible
+- **Date:** 2026-12-19
+- **Status:** Accepted (requested by the owner)
+- **Context:** Visitors met a sign-in wall before seeing the custom artwork form, and signing in took them away from their page.
+- **Decision:** Anyone can fill in the custom artwork form. Sign-in is asked for only to upload photos or send the request, in a dialog on the same page. Other private pages sign in in place. Launch with Google sign-in; phone codes come later because they usually need Firebase's paid plan.
+- **Consequences:** The photo step moved after the idea and details. There is no guest checkout, because quotes, balances and messages need a private account.

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { PaymentMethod } from "@art-store/shared";
 import { ApiError } from "../../lib/apiClient";
+import { SignInOptions } from "../../components/SignIn";
 import { useAuthStore } from "../../lib/auth";
 import { formatPaise } from "../../lib/format";
 import { useCartStore } from "../cart/cartStore";
@@ -64,9 +65,7 @@ export const CheckoutPage: React.FC = () => {
   if (!user) {
     return (
       <Message title="Sign in to check out" text="We need an account to send you order updates.">
-        <Link to="/account" className="inline-block px-6 py-3 rounded-full bg-pink-deep text-white font-medium">
-          Go to sign in
-        </Link>
+        <SignInOptions />
       </Message>
     );
   }

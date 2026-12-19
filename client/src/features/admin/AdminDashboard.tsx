@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Shield, Sparkles, ShoppingBag, Package, Lock } from "lucide-react";
+import { SignInOptions } from "../../components/SignIn";
 import { useAuthStore } from "../../lib/auth";
 import { ProductsManager } from "./ProductsManager";
 import { CategoriesManager } from "./CategoriesManager";
@@ -12,7 +13,7 @@ import { useAdminOrders, useAdminProducts } from "./api";
 type Tab = "overview" | "orders" | "commissions" | "artworks" | "categories" | "settings";
 
 export const AdminDashboard: React.FC = () => {
-  const { user, signInDevAdmin } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const [tab, setTab] = useState<Tab>("overview");
 
   if (!user || user.role !== "admin") {
@@ -22,13 +23,10 @@ export const AdminDashboard: React.FC = () => {
           <Lock className="w-6 h-6" />
         </div>
         <h1 className="text-2xl font-display text-text">Admin Access Required</h1>
-        <p className="text-sm text-muted">Sign in with an admin account to manage the store.</p>
-        <button
-          onClick={signInDevAdmin}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-pink-deep text-white text-sm font-medium"
-        >
-          <Shield className="w-4 h-4" /> Dev Sign-In as Admin
-        </button>
+        <p className="text-sm text-muted">
+          {user ? "This account cannot manage the store." : "Sign in with an admin account to manage the store."}
+        </p>
+        {!user && <SignInOptions />}
       </div>
     );
   }

@@ -7,7 +7,8 @@ import { useAuthStore } from "../../lib/auth";
 import { formatPaise } from "../../lib/format";
 import { AddressBook } from "../checkout/AddressBook";
 import { usePayOrder, useProfile, useSettings } from "../orders/api";
-import { formatDate, SignInPrompt } from "../orders/orderStatus";
+import { formatDate } from "../orders/orderStatus";
+import { SignInPrompt } from "../../components/SignIn";
 import { useCommission, useCommissionPayment, useRejectQuote } from "./api";
 import { COMMISSION_LABELS, CommissionBadge, MessageThread, RequestDetails } from "./shared";
 
