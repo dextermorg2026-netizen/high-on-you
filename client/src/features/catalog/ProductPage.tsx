@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ShieldCheck, Truck, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Truck, ArrowLeft, ZoomIn } from "lucide-react";
 import { useProduct } from "./api";
 import { formatPaise } from "../../lib/format";
+import { ImageZoom } from "../../components/ImageZoom";
 import { useCartStore } from "../cart/cartStore";
 
 export const ProductPage: React.FC = () => {
@@ -11,6 +12,7 @@ export const ProductPage: React.FC = () => {
   const addItem = useCartStore((s) => s.addItem);
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   if (isLoading) {
     return <div className="max-w-5xl mx-auto px-4 py-12 text-center text-muted text-sm">Loading artwork...</div>;
@@ -36,7 +38,19 @@ export const ProductPage: React.FC = () => {
       <div className="grid md:grid-cols-2 gap-8">
         <div className="space-y-3">
           <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-border">
-            {image && <img src={image.url} alt={image.alt} className="w-full h-full object-cover" />}
+            {image && (
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label="View larger image"
+                className="relative block w-full h-full cursor-zoom-in"
+              >
+                <img src={image.url} alt={image.alt} className="w-full h-full object-cover" />
+                <span className="absolute bottom-3 right-3 w-10 h-10 inline-flex items-center justify-center rounded-full bg-white/90 border border-border text-text">
+                  <ZoomIn className="w-5 h-5" />
+                </span>
+              </button>
+            )}
           </div>
           {product.images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
@@ -108,6 +122,15 @@ export const ProductPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {zoomOpen && image && (
+        <ImageZoom
+          images={product.images}
+          index={activeImage}
+          onIndexChange={setActiveImage}
+          onClose={() => setZoomOpen(false)}
+        />
+      )}
 
       {/* Sticky mobile add-to-cart bar */}
       <div className="md:hidden fixed bottom-16 left-0 right-0 p-3 bg-white border-t border-border z-30">

@@ -41,3 +41,10 @@
 - **Context:** Mobile reference photo uploads (up to 5 images, up to 10MB each) should not overload the Express backend server with large multipart payloads.
 - **Decision:** The server exposes `POST /api/v1/uploads/sign` which generates a time-limited HMAC signature with restricted folder, size, and MIME type rules. The client uploads directly to Cloudinary using this signature.
 - **Consequences:** Keeps backend memory and bandwidth usage minimal while maintaining strict upload parameters and keeping API secrets hidden.
+
+## DEC-007: Sold Artworks Stay Public, and Zero Stock Means Sold
+- **Date:** 2026-12-19
+- **Status:** Accepted
+- **Context:** The shop needs an availability filter, and filtering on both status and stock would complicate Firestore queries.
+- **Decision:** The product service changes a `published` artwork with no stock to `sold`. The shop shows `published` artworks by default and `sold` ones under a separate filter. Drafts and hidden artworks stay private.
+- **Consequences:** The shop filters on one field. Restocking a sold artwork also means setting its status back to Published. To remove a sold artwork from the site, set it to Hidden.

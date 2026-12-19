@@ -30,11 +30,14 @@
   - Client: Home, Shop, Product, Account (dev sign-in) and Admin (artworks, categories) pages use the API.
   - Fixed BUG-001 and BUG-002; added `server/tests/catalog.test.ts`.
   - Admin artwork edit form, including status (published, draft, hidden, sold). Form logic is in `client/src/features/admin/productForm.ts`.
+  - Shop availability filter (Available / Sold) and full-screen image zoom (`client/src/components/ImageZoom.tsx`).
+  - Firestore composite indexes in `firestore.indexes.json` (not yet deployed or tested against a real project).
 
 ## 5. Pending Work
-- **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today), product image zoom, shop availability filter.
+- **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today).
+- **Shop paging:** the shop loads only the first 24 artworks per filter. The API returns `nextCursor`, but there is no "load more" button yet.
 - **Cloudinary:** signed uploads do not yet restrict file format or size, which the spec requires.
-- **Firestore:** composite indexes are not defined or documented.
+- **Firestore:** deploy rules and indexes once the Firebase project exists: `firebase deploy --only firestore`.
 - **Phase 3 groundwork exists but is unused and untested:** `server/src/lib/razorpay.ts`, `server/src/lib/email.ts`.
 
 ## 6. Known Discoveries & Unresolved Questions
@@ -47,4 +50,5 @@
 
 ## 7. Exact Next Steps for Next Session
 1. Add image upload with format and size limits (needs Cloudinary credentials to test).
-2. Finish image zoom and the availability filter, then start FEAT-03.
+2. Add "load more" to the shop.
+3. Start FEAT-03. Order code that takes the last item must also set the artwork status to `sold` (see DEC-007).

@@ -29,6 +29,8 @@ The repository is structured as a monorepo containing:
 │   │   └── index.ts        # Express entry point
 │   └── tsconfig.json
 ├── shared/                 # Common TS types and Zod schemas
+├── firebase.json           # Firebase CLI config (rules and indexes)
+├── firestore.indexes.json  # Composite indexes for product filters and sorting
 ├── firestore.rules         # Locked down security rules (deny all direct client access)
 ├── .github/workflows/      # CI pipelines
 └── README.md

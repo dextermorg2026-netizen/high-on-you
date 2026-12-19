@@ -49,6 +49,7 @@ before(async () => {
   await createProduct({ ...base, title: "Public Sketch", categoryId: sketches.id, status: "published" });
   await createProduct({ ...base, title: "Public Canvas", categoryId: canvas.id, status: "published" });
   await createProduct({ ...base, title: "Draft Sketch", categoryId: sketches.id, status: "draft" });
+  await createProduct({ ...base, title: "Sold Sketch", categoryId: sketches.id, status: "sold" });
   await createProduct({ ...base, title: "Hidden Sketch", categoryId: sketches.id, status: "hidden" });
 
   await new Promise<void>((resolve) => {
@@ -78,6 +79,26 @@ test("category filter accepts a slug or an id", async () => {
   assert.deepEqual(await titles("category=sketches"), ["Public Sketch"]);
   assert.deepEqual(await titles(`category=${categoryId}`), ["Public Sketch"]);
   assert.deepEqual(await titles("category=unknown"), []);
+});
+
+test("availability filter separates sold artworks", async () => {
+  assert.deepEqual(await titles("availability=available"), ["Public Canvas", "Public Sketch"]);
+  assert.deepEqual(await titles("availability=sold"), ["Sold Sketch"]);
+  assert.equal((await fetch(`${baseUrl}/products/sold-sketch`)).status, 200);
+});
+
+test("a published artwork with no stock becomes sold", async () => {
+  const { createProduct, updateProduct, getProductBySlug, deleteProduct } = await import(
+    "../src/services/productService"
+  );
+  const source = await getProductBySlug("public-sketch", { publicOnly: true });
+  assert.ok(source);
+  const created = await createProduct({ ...source, title: "Stock Test", stock: 0 });
+  assert.equal(created.status, "sold");
+  assert.equal((await updateProduct(created.id, { stock: 2, status: "published" })).status, "published");
+  assert.equal((await updateProduct(created.id, { stock: 0 })).status, "sold");
+  assert.equal((await updateProduct(created.id, { status: "draft" })).status, "draft");
+  await deleteProduct(created.id);
 });
 
 test("admin can still list drafts by status", async () => {

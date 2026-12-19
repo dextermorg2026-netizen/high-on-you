@@ -11,6 +11,7 @@ export function useCategories() {
 
 export interface ProductsQueryParams {
   category?: string;
+  availability?: "available" | "sold";
   sort?: "newest" | "price_asc" | "price_desc";
 }
 
@@ -20,6 +21,7 @@ export function useProducts(params: ProductsQueryParams = {}) {
     queryFn: () =>
       api.get<PaginatedResult<Product>>("/products", {
         category: params.category,
+        availability: params.availability,
         sort: params.sort,
       }),
   });

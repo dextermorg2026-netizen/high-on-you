@@ -121,6 +121,8 @@ export const ProductListQuerySchema = z.object({
   category: z.string().trim().min(1).optional(),
   status: z.enum(["draft", "published", "sold", "hidden"]).optional(),
   type: z.enum(["ready", "made_to_order"]).optional(),
+  // Storefront only; admin lists filter by status instead.
+  availability: z.enum(["available", "sold"]).default("available"),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(60).default(24),

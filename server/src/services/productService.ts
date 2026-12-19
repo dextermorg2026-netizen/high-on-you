@@ -1,5 +1,5 @@
 import { getDb } from "../lib/db";
-import { Category, Product, PaginatedResult } from "@art-store/shared";
+import { Category, Product, ProductStatus, PaginatedResult } from "@art-store/shared";
 
 const COLLECTION = "products";
 
@@ -15,6 +15,7 @@ export interface ProductListQuery {
   category?: string;
   status?: string;
   type?: string;
+  availability?: "available" | "sold";
   sort: "newest" | "price_asc" | "price_desc";
   cursor?: string;
   limit: number;
@@ -42,7 +43,7 @@ export async function listProducts(
 
   if (opts.publicOnly) {
     // Ignore any caller-supplied status: drafts and hidden artworks must never be public.
-    where.push({ field: "status", op: "==" as const, value: "published" });
+    where.push({ field: "status", op: "==" as const, value: query.availability === "sold" ? "sold" : "published" });
   } else if (query.status) {
     where.push({ field: "status", op: "==" as const, value: query.status });
   }
@@ -69,7 +70,7 @@ export async function getProductBySlug(slug: string, opts: { publicOnly: boolean
   const docs = await db.list<Product>(COLLECTION, { where: [{ field: "slug", op: "==", value: slug }], limit: 1 });
   const product = docs[0]?.data || null;
   if (!product) return null;
-  if (opts.publicOnly && product.status !== "published") return null;
+  if (opts.publicOnly && product.status !== "published" && product.status !== "sold") return null;
   return product;
 }
 
@@ -77,6 +78,11 @@ export async function getProductById(id: string): Promise<Product | null> {
   const db = getDb();
   const doc = await db.get<Product>(COLLECTION, id);
   return doc?.data || null;
+}
+
+/** A published artwork with no stock is sold, so the shop can filter on status alone. */
+function effectiveStatus(status: ProductStatus, stock: number): ProductStatus {
+  return status === "published" && stock <= 0 ? "sold" : status;
 }
 
 async function generateUniqueSlug(title: string): Promise<string> {
@@ -96,7 +102,14 @@ export async function createProduct(input: Omit<Product, "id" | "slug" | "create
   const db = getDb();
   const slug = await generateUniqueSlug(input.title);
   const now = new Date().toISOString();
-  const data: Product = { ...input, id: "", slug, createdAt: now, updatedAt: now };
+  const data: Product = {
+    ...input,
+    status: effectiveStatus(input.status, input.stock),
+    id: "",
+    slug,
+    createdAt: now,
+    updatedAt: now,
+  };
   const created = await db.create<Product>(COLLECTION, data);
   const final = { ...created.data, id: created.id };
   await db.update<Product>(COLLECTION, created.id, { id: created.id });
@@ -106,8 +119,13 @@ export async function createProduct(input: Omit<Product, "id" | "slug" | "create
 export async function updateProduct(id: string, patch: Partial<Product>): Promise<Product> {
   const db = getDb();
   const { id: _ignoreId, slug: _ignoreSlug, createdAt: _ignoreCreated, ...safePatch } = patch;
+  const existing = await getProductById(id);
+  if (!existing) {
+    throw Object.assign(new Error("Artwork not found."), { statusCode: 404, code: "PRODUCT_NOT_FOUND" });
+  }
   const updated = await db.update<Product>(COLLECTION, id, {
     ...safePatch,
+    status: effectiveStatus(safePatch.status ?? existing.status, safePatch.stock ?? existing.stock),
     updatedAt: new Date().toISOString(),
   });
   return updated.data;

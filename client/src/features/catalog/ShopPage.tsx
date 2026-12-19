@@ -6,8 +6,10 @@ export const ShopPage: React.FC = () => {
   const [category, setCategory] = useState<string | undefined>(undefined);
   const [sort, setSort] = useState<ProductsQueryParams["sort"]>("newest");
 
+  const [availability, setAvailability] = useState<"available" | "sold">("available");
+
   const { data: categories } = useCategories();
-  const { data, isLoading, isError } = useProducts({ category, sort });
+  const { data, isLoading, isError } = useProducts({ category, availability, sort });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
@@ -41,15 +43,27 @@ export const ShopPage: React.FC = () => {
           ))}
         </div>
 
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as ProductsQueryParams["sort"])}
-          className="touch-target text-xs font-medium border border-border rounded-full px-3 py-1.5 bg-white text-text"
-        >
-          <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-        </select>
+        <div className="flex gap-2">
+          <select
+            aria-label="Availability"
+            value={availability}
+            onChange={(e) => setAvailability(e.target.value as "available" | "sold")}
+            className="touch-target text-xs font-medium border border-border rounded-full px-3 py-1.5 bg-white text-text"
+          >
+            <option value="available">Available</option>
+            <option value="sold">Sold</option>
+          </select>
+          <select
+            aria-label="Sort by"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as ProductsQueryParams["sort"])}
+            className="touch-target text-xs font-medium border border-border rounded-full px-3 py-1.5 bg-white text-text"
+          >
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
       </div>
 
       {isLoading && (
@@ -68,7 +82,11 @@ export const ShopPage: React.FC = () => {
 
       {!isLoading && !isError && data?.items.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
-          No artworks published yet. Check back soon!
+          {availability === "sold"
+            ? "No sold artworks to show here yet."
+            : category
+              ? "Nothing available in this category right now."
+              : "No artworks available right now. Check back soon!"}
         </div>
       )}
 

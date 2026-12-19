@@ -17,6 +17,8 @@
 | TEST-011 | Server (Integration) | Public catalog hides drafts, category filter, admin auth required | Only published artworks are public; slug and id filters work; no token gives 401 | `npm test -w server` | PASSED (5/5 tests, 2026-12-19) |
 | TEST-012 | Client (Unit) | Admin artwork form: edit round trip, image preservation, paise conversion | Saving without edits changes nothing; other images are kept; prices are integer paise | `npm test -w client` | PASSED (4/4 tests, 2026-12-19) |
 | TEST-013 | Client (Manual) | Edit artwork at phone size, then use the shop category filter | Only edited fields change; artwork appears under its category | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
+| TEST-014 | Server (Integration) | Availability filter; zero stock becomes sold | Available and sold are separate; drafts stay private | `npm test -w server` | PASSED (7/7 tests, 2026-12-19) |
+| TEST-015 | Client (Manual) | Availability filter and image zoom at phone size | Filter switches lists; zoom, next, arrow keys, Escape and Close work | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 
 ## Static Analysis & Quality Gate Checklist
 
