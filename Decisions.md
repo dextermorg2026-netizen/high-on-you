@@ -48,3 +48,10 @@
 - **Context:** The shop needs an availability filter, and filtering on both status and stock would complicate Firestore queries.
 - **Decision:** The product service changes a `published` artwork with no stock to `sold`. The shop shows `published` artworks by default and `sold` ones under a separate filter. Drafts and hidden artworks stay private.
 - **Consequences:** The shop filters on one field. Restocking a sold artwork also means setting its status back to Published. To remove a sold artwork from the site, set it to Hidden.
+
+## DEC-008: Ask Razorpay Directly as a Backup to the Webhook
+- **Date:** 2026-12-19
+- **Status:** Accepted
+- **Context:** A webhook can be late, missed, or not set up (as in local development). Releasing stock for an order that was paid would oversell it.
+- **Decision:** One repeat-safe function, `confirmPayment`, records every payment. The webhook calls it, and the server also asks Razorpay when a customer returns from paying, opens a pending order, or an order expires.
+- **Consequences:** A missed webhook no longer loses a paid order. Viewing a pending order makes one extra Razorpay request.

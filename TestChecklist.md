@@ -4,10 +4,10 @@
 
 | Test ID | Module | Scenario | Expected Result | Command | Status |
 |---|---|---|---|---|---|
-| TEST-001 | Server (Unit) | Server calculates product prices and shipping | Recomputes subtotal in paise, applies flat fee or free-shipping threshold correctly | `npm test -- server/tests/quote.test.ts` | Not Run |
-| TEST-002 | Server (Unit) | Concurrency: Two orders attempt to reserve same 1-of-1 artwork | 1st transaction succeeds, 2nd transaction aborts with 409 Conflict | `npm test -- server/tests/stock.test.ts` | Not Run |
-| TEST-003 | Server (Unit) | Razorpay signature verification | Valid HMAC SHA256 passes; tampered payload rejects with 400 | `npm test -- server/tests/payment.test.ts` | Not Run |
-| TEST-004 | Server (Unit) | Razorpay webhook idempotency | Duplicate event IDs are acknowledged (200 OK) without double processing | `npm test -- server/tests/webhook.test.ts` | Not Run |
+| TEST-001 | Server (Unit) | Server calculates product prices and shipping | Recomputes subtotal in paise, applies flat fee or free-shipping threshold correctly | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
+| TEST-002 | Server (Unit) | Concurrency: Two orders attempt to reserve same 1-of-1 artwork | 1st transaction succeeds, 2nd transaction aborts with 409 Conflict | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
+| TEST-003 | Server (Unit) | Razorpay signature verification | Valid HMAC SHA256 passes; tampered payload rejects with 400 | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
+| TEST-004 | Server (Unit) | Razorpay webhook idempotency | Duplicate event IDs are acknowledged (200 OK) without double processing | `npm test -w server` (`server/tests/orders.test.ts`) | PASSED (2026-12-19) |
 | TEST-005 | Server (Unit) | Commission state machine transitions | Valid transitions (e.g. `submitted` -> `quoted` -> `accepted`) pass; invalid transitions reject | `npm test -- server/tests/commission.test.ts` | Scheduled Phase 4 |
 | TEST-006 | Client (Unit) | Zustand cart store: add, remove, persist | Updates items array, persists to `localStorage`, calculates client-side count | `npm test -w client` | PASSED (7/7 tests) |
 | TEST-007 | Client (Unit) | Custom commission stepper form | Enforces validation at each step before allowing progression | `npm test -- client/src/features/commissions` | Scheduled Phase 4 |
@@ -19,6 +19,7 @@
 | TEST-013 | Client (Manual) | Edit artwork at phone size, then use the shop category filter | Only edited fields change; artwork appears under its category | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 | TEST-014 | Server (Integration) | Availability filter; zero stock becomes sold | Available and sold are separate; drafts stay private | `npm test -w server` | PASSED (7/7 tests, 2026-12-19) |
 | TEST-015 | Client (Manual) | Availability filter and image zoom at phone size | Filter switches lists; zoom, next, arrow keys, Escape and Close work | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
+| TEST-016 | Client (Manual) | Load more, cart, address, checkout, Razorpay window, order confirmed by webhook | Order is confirmed and stock drops | Headless Chrome with the production build, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). A completed payment was not tested. |
 
 ## Static Analysis & Quality Gate Checklist
 

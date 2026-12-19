@@ -25,6 +25,14 @@ export const AddressSchema = z.object({
   isDefault: z.boolean().default(false),
 });
 
+export const AddressCreateSchema = AddressSchema.omit({ id: true });
+export const AddressUpdateSchema = AddressCreateSchema.partial();
+
+export const ProfileUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  phone: IndianPhoneSchema.optional(),
+});
+
 // Checkout Quote Schema
 export const CheckoutQuoteItemSchema = z.object({
   productId: z.string().min(1, "Product ID is required"),
@@ -32,14 +40,14 @@ export const CheckoutQuoteItemSchema = z.object({
 });
 
 export const CheckoutQuoteRequestSchema = z.object({
-  items: z.array(CheckoutQuoteItemSchema).min(1, "Cart cannot be empty"),
+  items: z.array(CheckoutQuoteItemSchema).min(1, "Cart cannot be empty").max(20, "Too many items in one order"),
   addressId: z.string().optional(),
   paymentMethod: z.enum(["razorpay", "cod"]).default("razorpay"),
 });
 
 // Create Order Schema
 export const CreateOrderRequestSchema = z.object({
-  items: z.array(CheckoutQuoteItemSchema).min(1, "Cart cannot be empty"),
+  items: z.array(CheckoutQuoteItemSchema).min(1, "Cart cannot be empty").max(20, "Too many items in one order"),
   addressId: z.string().min(1, "Shipping address is required"),
   paymentMethod: z.enum(["razorpay", "cod"]),
 });

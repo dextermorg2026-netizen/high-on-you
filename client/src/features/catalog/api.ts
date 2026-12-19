@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/apiClient";
 import { Product, Category, PaginatedResult } from "@art-store/shared";
 
@@ -24,6 +24,21 @@ export function useProducts(params: ProductsQueryParams = {}) {
         availability: params.availability,
         sort: params.sort,
       }),
+  });
+}
+
+export function useProductPages(params: ProductsQueryParams) {
+  return useInfiniteQuery({
+    queryKey: ["products", "pages", params],
+    queryFn: ({ pageParam }) =>
+      api.get<PaginatedResult<Product>>("/products", {
+        category: params.category,
+        availability: params.availability,
+        sort: params.sort,
+        cursor: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 

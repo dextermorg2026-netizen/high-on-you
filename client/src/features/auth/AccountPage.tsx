@@ -1,5 +1,6 @@
 import React from "react";
 import { useAuthStore, firebaseConfigured } from "../../lib/auth";
+import { AddressBook } from "../checkout/AddressBook";
 import { User, Shield, LogOut, AlertTriangle } from "lucide-react";
 
 export const AccountPage: React.FC = () => {
@@ -22,24 +23,30 @@ export const AccountPage: React.FC = () => {
       )}
 
       {user ? (
-        <div className="p-5 rounded-2xl border border-border bg-white space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-pink/30 flex items-center justify-center text-pink-deep">
-              {user.role === "admin" ? <Shield className="w-5 h-5" /> : <User className="w-5 h-5" />}
+        <>
+          <div className="p-5 rounded-2xl border border-border bg-white space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-pink/30 flex items-center justify-center text-pink-deep">
+                {user.role === "admin" ? <Shield className="w-5 h-5" /> : <User className="w-5 h-5" />}
+              </div>
+              <div>
+                <p className="font-serif font-medium text-text">{user.name}</p>
+                <p className="text-xs text-muted">{user.email}</p>
+                <p className="text-[10px] uppercase tracking-wide text-pink-deep font-semibold mt-0.5">{user.role}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-serif font-medium text-text">{user.name}</p>
-              <p className="text-xs text-muted">{user.email}</p>
-              <p className="text-[10px] uppercase tracking-wide text-pink-deep font-semibold mt-0.5">{user.role}</p>
-            </div>
+            <button
+              onClick={signOut}
+              className="inline-flex items-center gap-2 text-sm font-medium text-danger hover:underline"
+            >
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
           </div>
-          <button
-            onClick={signOut}
-            className="inline-flex items-center gap-2 text-sm font-medium text-danger hover:underline"
-          >
-            <LogOut className="w-4 h-4" /> Sign out
-          </button>
-        </div>
+          <section className="space-y-3">
+            <h2 className="text-lg font-serif text-text">Saved addresses</h2>
+            <AddressBook />
+          </section>
+        </>
       ) : (
         <div className="p-5 rounded-2xl border border-border bg-white space-y-3">
           <p className="text-sm font-medium text-text">Dev Mode Sign-In</p>

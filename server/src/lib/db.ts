@@ -36,12 +36,17 @@ export interface DataStore {
   runTransaction<R>(fn: (tx: Transaction) => Promise<R>): Promise<R>;
 }
 
+/** Reads a field, following dotted paths such as "payment.status" as Firestore does. */
+function readField(data: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((v, key) => (v as Record<string, unknown> | undefined)?.[key], data);
+}
+
 function applyQuery<T>(docs: Doc<T>[], options?: QueryOptions): Doc<T>[] {
   let result = docs;
   if (options?.where) {
     for (const clause of options.where) {
       result = result.filter((d) => {
-        const actual = (d.data as Record<string, unknown>)[clause.field];
+        const actual = readField(d.data, clause.field);
         switch (clause.op) {
           case "==":
             return actual === clause.value;
@@ -82,6 +87,7 @@ function applyQuery<T>(docs: Doc<T>[], options?: QueryOptions): Doc<T>[] {
 /** Dev fallback store: JSON-file backed, used when Firebase Admin credentials are absent. */
 class DevDataStore implements DataStore {
   readonly isLive = false;
+  private queue: Promise<void> = Promise.resolve();
 
   async get<T>(collection: string, id: string): Promise<Doc<T> | null> {
     const data = devStore.getDoc(collection, id);
@@ -114,15 +120,24 @@ class DevDataStore implements DataStore {
   }
 
   async runTransaction<R>(fn: (tx: Transaction) => Promise<R>): Promise<R> {
-    // Single-process, synchronous-object dev store: no concurrent writers can
-    // interleave between the reads/writes performed inside fn, since no awaited
-    // I/O happens against this store mid-transaction. Real concurrency guarantees
-    // only hold under LiveFirestoreDataStore.
-    const tx: Transaction = {
-      get: async (collection, id) => this.get(collection, id),
-      set: (collection, id, data) => devStore.setDoc(collection, id, data),
-    };
-    return fn(tx);
+    // One transaction at a time, with writes applied only if fn succeeds. This
+    // matches Firestore's isolation and rollback for a single process.
+    const run = this.queue.then(async () => {
+      const writes: Array<() => void> = [];
+      const result = await fn({
+        get: (collection, id) => this.get(collection, id),
+        set: (collection, id, data) => {
+          writes.push(() => devStore.setDoc(collection, id, data));
+        },
+      });
+      writes.forEach((write) => write());
+      return result;
+    });
+    this.queue = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
   }
 }
 

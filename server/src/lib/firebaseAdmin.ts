@@ -41,4 +41,6 @@ export function getFirebaseAdmin(): typeof admin {
 
 export const adminApp = getFirebaseAdmin();
 export const db = admin.apps.length > 0 ? admin.firestore() : (null as unknown as admin.firestore.Firestore);
+// Optional fields are often undefined, which Firestore rejects by default.
+if (db) db.settings({ ignoreUndefinedProperties: true });
 export const auth = admin.apps.length > 0 ? admin.auth() : (null as unknown as admin.auth.Auth);

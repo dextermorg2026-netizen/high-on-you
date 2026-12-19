@@ -32,6 +32,14 @@ test("opening and saving without edits changes nothing", () => {
   }
 });
 
+test("unchanged stock and status are not sent, so a sale made meanwhile is kept", () => {
+  const form = productToForm(product, ["cat1"]);
+  const unchanged = formToPayload(form, product);
+  assert.ok(!("stock" in unchanged) && !("status" in unchanged));
+  const restocked = formToPayload({ ...form, stock: "2", status: "published" }, product);
+  assert.deepEqual([restocked.stock, restocked.status], [2, "published"]);
+});
+
 test("replacing the cover keeps the other images", () => {
   const form = { ...productToForm(product, ["cat1"]), imageUrl: "https://example.com/new.jpg" };
   const { images } = formToPayload(form, product);

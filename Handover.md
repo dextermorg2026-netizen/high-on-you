@@ -2,7 +2,7 @@
 
 ## 1. Project Purpose & Current State
 - **Project Purpose:** Production-grade, mobile-first e-commerce website for Vybhavi (single artist) selling ready-made artwork and custom commissions, featuring Razorpay UPI payments, Firestore via Admin SDK, Cloudinary image hosting, and an admin management dashboard.
-- **Current State:** Phase 1 complete. Phase 2 (catalog and admin artwork CRUD) is partly built; see sections 4 and 5. Updated 2026-12-19.
+- **Current State:** Phase 1 complete. Phase 2 (catalog) is complete except image upload. Phase 3 (cart and checkout) is built and works in Razorpay test mode; see sections 4 and 5. Updated 2026-12-19.
 
 ## 2. Technology Stack & Key Dependencies
 - **Monorepo:** npm workspaces with `client`, `server`, and `shared`.
@@ -32,13 +32,18 @@
   - Admin artwork edit form, including status (published, draft, hidden, sold). Form logic is in `client/src/features/admin/productForm.ts`.
   - Shop availability filter (Available / Sold) and full-screen image zoom (`client/src/components/ImageZoom.tsx`).
   - Firestore composite indexes in `firestore.indexes.json` (not yet deployed or tested against a real project).
+- **Phase 3: Cart and checkout (FEAT-03) - Built:**
+  - Server: saved addresses (`/me`), server-side totals, orders with stock reservation, Razorpay payment, signature check, webhook, 30-minute expiry, confirmation email (logged only until Resend is set up).
+  - Client: cart quantities and removal, checkout, My Orders, order page with retry and cancel, "load more" in the shop.
 
 ## 5. Pending Work
 - **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today).
-- **Shop paging:** the shop loads only the first 24 artworks per filter. The API returns `nextCursor`, but there is no "load more" button yet.
+- **Admin order screens (FEAT-05):** orders can be placed, but Vybhavi cannot see or ship them in the dashboard yet. Orders paid after their artwork sold are only logged as `REFUND NEEDED`; they must be listed there.
+- **Admin artwork list:** shows the newest 60 only.
+- **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
 - **Cloudinary:** signed uploads do not yet restrict file format or size, which the spec requires.
 - **Firestore:** deploy rules and indexes once the Firebase project exists: `firebase deploy --only firestore`.
-- **Phase 3 groundwork exists but is unused and untested:** `server/src/lib/razorpay.ts`, `server/src/lib/email.ts`.
+- **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
 ## 6. Known Discoveries & Unresolved Questions
 - **Brand name:** Set as placeholder `{{SITE_NAME}}` in spec (artist: Vybhavi; Instagram: `artsyvybhs`, `viby.art`). Defaulting to "Vybhavi Art".
@@ -50,5 +55,5 @@
 
 ## 7. Exact Next Steps for Next Session
 1. Add image upload with format and size limits (needs Cloudinary credentials to test).
-2. Add "load more" to the shop.
-3. Start FEAT-03. Order code that takes the last item must also set the artwork status to `sold` (see DEC-007).
+2. Build the admin order screens, including refunds needed.
+3. Start FEAT-04 (commissions).

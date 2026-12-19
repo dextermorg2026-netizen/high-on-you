@@ -9,7 +9,7 @@ export const emailConfigured = Boolean(resendApiKey);
 
 export async function sendEmail(to: string, subject: string, html: string): Promise<void> {
   if (!resendApiKey) {
-    console.log(`[Email:stub] To: ${to} | Subject: ${subject}\n${html}`);
+    console.log(`[Email:stub] ${subject}`); // recipient and body hold personal details
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {
@@ -21,7 +21,6 @@ export async function sendEmail(to: string, subject: string, html: string): Prom
     body: JSON.stringify({ from: emailFrom, to, subject, html }),
   });
   if (!res.ok) {
-    const body = await res.text();
-    console.error(`[Email] Resend API error (${res.status}): ${body}`);
+    throw new Error(`Resend API error (${res.status})`);
   }
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useCategories, useProducts, ProductsQueryParams } from "./api";
+import { useCategories, useProductPages, ProductsQueryParams } from "./api";
 import { ProductCard } from "../../components/ProductCard";
 
 export const ShopPage: React.FC = () => {
@@ -9,7 +9,12 @@ export const ShopPage: React.FC = () => {
   const [availability, setAvailability] = useState<"available" | "sold">("available");
 
   const { data: categories } = useCategories();
-  const { data, isLoading, isError } = useProducts({ category, availability, sort });
+  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useProductPages({
+    category,
+    availability,
+    sort,
+  });
+  const products = data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
@@ -74,13 +79,13 @@ export const ShopPage: React.FC = () => {
         </div>
       )}
 
-      {isError && (
+      {isError && products.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
           Could not load artworks right now. Please try again shortly.
         </div>
       )}
 
-      {!isLoading && !isError && data?.items.length === 0 && (
+      {!isLoading && !isError && products.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
           {availability === "sold"
             ? "No sold artworks to show here yet."
@@ -90,11 +95,24 @@ export const ShopPage: React.FC = () => {
         </div>
       )}
 
-      {!isLoading && data && data.items.length > 0 && (
+      {products.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {data.items.map((product) => (
+          {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
+        </div>
+      )}
+
+      {hasNextPage && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+            className="touch-target px-6 py-2.5 rounded-full border border-border bg-white text-sm font-medium text-text hover:bg-surface disabled:opacity-50"
+          >
+            {isFetchingNextPage ? "Loading..." : "Load more"}
+          </button>
         </div>
       )}
     </div>

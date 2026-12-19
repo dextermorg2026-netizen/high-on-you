@@ -78,6 +78,15 @@ export interface OrderItem {
   imageSnapshot: string;
 }
 
+/** Server-calculated cart totals, all in integer paise. */
+export interface CheckoutQuote {
+  items: OrderItem[];
+  subtotal: number;
+  shippingFee: number;
+  codFee: number;
+  total: number;
+}
+
 export type PaymentMethod = "razorpay" | "cod";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 export type OrderStatus =
@@ -108,6 +117,7 @@ export interface Order {
   items: OrderItem[];
   subtotal: number; // paise
   shippingFee: number; // paise
+  codFee?: number; // paise, cash on delivery only
   total: number; // paise
   shippingAddress: Address;
   payment: {
@@ -119,6 +129,7 @@ export interface Order {
   status: OrderStatus;
   tracking?: OrderTracking;
   statusHistory: StatusHistoryEntry[];
+  reservedUntil?: string; // unpaid orders hold stock until then
   source: "cart" | "commission";
   commissionId?: string;
   createdAt: string;

@@ -4,6 +4,9 @@ import { productsRouter } from "./products";
 import { categoriesRouter } from "./categories";
 import { settingsRouter } from "./settings";
 import { uploadsRouter } from "./uploads";
+import { meRouter } from "./me";
+import { checkoutRouter, ordersRouter, paymentsRouter } from "./orders";
+import { webhooksRouter } from "./webhooks";
 import { adminRouter } from "./admin";
 
 export const apiRouter = Router();
@@ -13,7 +16,11 @@ apiRouter.use("/products", productsRouter);
 apiRouter.use("/categories", categoriesRouter);
 apiRouter.use("/settings", settingsRouter);
 apiRouter.use("/uploads", uploadsRouter);
+apiRouter.use("/me", meRouter);
+apiRouter.use("/checkout", checkoutRouter);
+apiRouter.use("/orders", ordersRouter);
+apiRouter.use("/payments", paymentsRouter);
+apiRouter.use("/webhooks", webhooksRouter);
 apiRouter.use("/admin", adminRouter);
 
-// Stub placeholders for subsequent phases
-// /api/v1/checkout, /api/v1/orders, /api/v1/payments, /api/v1/commissions, /api/v1/webhooks, /api/v1/me
+// Phase 4: /api/v1/commissions

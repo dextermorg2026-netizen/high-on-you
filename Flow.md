@@ -36,11 +36,11 @@
    - **Path B (Webhook - Source of Truth):** Razorpay fires `payment.captured` event to `POST /api/v1/webhooks/razorpay`.
      - Server verifies `X-Razorpay-Signature`.
      - Checks if event ID was already processed in `webhookEvents` collection (idempotency guard).
-     - Updates order status from `pending_payment` to `confirmed`.
-     - Finalizes stock deduction.
+     - Checks that the amount matches, then moves the order from `pending_payment` to `confirmed`. Stock was already taken when the order was created.
      - Triggers order confirmation email via Resend.
 6. **Stock Release (Failures / Timeouts):**
-   - If payment fails or expires after 30 minutes, reserved stock is released back into product inventory.
+   - A failed payment can be retried on the order page. After 30 minutes (checked every 5 minutes and before each new order), the server asks Razorpay whether the order was paid: if so it is confirmed, otherwise it is cancelled and its stock returned. If Razorpay cannot be reached, the stock stays reserved.
+   - A payment that arrives after cancellation confirms the order if the artwork is still free. Otherwise the order is marked as needing a refund.
 
 ## 3. Custom Commission Flow
 1. **Request Submission:**

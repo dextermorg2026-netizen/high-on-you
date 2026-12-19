@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import dotenv from "dotenv";
 import { apiRouter } from "./routes";
 import { errorHandler } from "./middleware/errorHandler";
+import { releaseExpiredOrders } from "./services/orderService";
 import { getFirebaseAdmin } from "./lib/firebaseAdmin";
 
 dotenv.config();
@@ -44,6 +45,8 @@ app.use(
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 300, // Limit each IP to 300 requests per 15 minutes
+  // Webhooks are signature-checked, and dropping one could delay a paid order.
+  skip: (req) => req.path.startsWith("/api/v1/webhooks/"),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -85,6 +88,11 @@ app.use(errorHandler);
 
 // Start server
 if (process.env.NODE_ENV !== "test") {
+  // Return stock held by unpaid orders even when nobody is checking out.
+  setInterval(() => {
+    releaseExpiredOrders().catch((err) => console.error("[Orders] Expiry check failed:", err));
+  }, 5 * 60 * 1000).unref();
+
   app.listen(port, () => {
     console.log(`[Server] Art Store API running on port ${port} (mode: ${process.env.NODE_ENV || "development"})`);
   });

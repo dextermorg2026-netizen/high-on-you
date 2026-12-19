@@ -119,16 +119,17 @@ export async function createProduct(input: Omit<Product, "id" | "slug" | "create
 export async function updateProduct(id: string, patch: Partial<Product>): Promise<Product> {
   const db = getDb();
   const { id: _ignoreId, slug: _ignoreSlug, createdAt: _ignoreCreated, ...safePatch } = patch;
-  const existing = await getProductById(id);
-  if (!existing) {
-    throw Object.assign(new Error("Artwork not found."), { statusCode: 404, code: "PRODUCT_NOT_FOUND" });
-  }
-  const updated = await db.update<Product>(COLLECTION, id, {
-    ...safePatch,
-    status: effectiveStatus(safePatch.status ?? existing.status, safePatch.stock ?? existing.stock),
-    updatedAt: new Date().toISOString(),
+  // A transaction, so an edit cannot overwrite stock that a customer is reserving.
+  return db.runTransaction(async (tx) => {
+    const existing = await tx.get<Product>(COLLECTION, id);
+    if (!existing) {
+      throw Object.assign(new Error("Artwork not found."), { statusCode: 404, code: "PRODUCT_NOT_FOUND" });
+    }
+    const merged: Product = { ...existing.data, ...safePatch, updatedAt: new Date().toISOString() };
+    merged.status = effectiveStatus(merged.status, merged.stock);
+    tx.set(COLLECTION, id, merged);
+    return merged;
   });
-  return updated.data;
 }
 
 export async function deleteProduct(id: string): Promise<void> {

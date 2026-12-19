@@ -66,13 +66,16 @@ export function formToPayload(form: ProductFormState, existing?: Product) {
       ? { ...oldCover, alt }
       : { url: form.imageUrl, publicId: `manual/${Date.now()}`, width: 800, height: 1000, alt };
 
+  const nextStock = Number.isNaN(stock) ? 1 : stock; // 0 is valid and means sold out
+
   return {
     title: form.title,
     description: form.description || "Original artwork by Vybhavi.",
     categoryId: form.categoryId,
     price: Math.round(parseFloat(form.priceInr) * 100), // rupees to integer paise
-    stock: Number.isNaN(stock) ? 1 : stock, // 0 is valid and means sold out
-    status: form.status,
+    // Left out when unchanged: a customer may have bought the artwork while the form was open.
+    ...(existing?.stock === nextStock ? {} : { stock: nextStock }),
+    ...(existing?.status === form.status ? {} : { status: form.status }),
     medium: form.medium || "Mixed media",
     framed: form.framed,
     dimensions: {
