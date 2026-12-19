@@ -31,7 +31,7 @@
   - Fixed BUG-001 and BUG-002; added `server/tests/catalog.test.ts`.
   - Admin artwork edit form, including status (published, draft, hidden, sold). Form logic is in `client/src/features/admin/productForm.ts`.
   - Shop availability filter (Available / Sold) and full-screen image zoom (`client/src/components/ImageZoom.tsx`).
-  - Firestore composite indexes in `firestore.indexes.json` (not yet deployed or tested against a real project).
+  - Firestore composite indexes in `firestore.indexes.json`: all 16 built in `vybs-studio` (2026-12-19).
 - **Phase 3: Cart and checkout (FEAT-03) - Built:**
   - Server: saved addresses (`/me`), server-side totals, orders with stock reservation, Razorpay payment, signature check, webhook, 30-minute expiry, confirmation email (logged only until Resend is set up).
   - Client: cart quantities and removal, checkout, My Orders, order page with retry and cancel, "load more" in the shop.
@@ -39,29 +39,29 @@
 - **Admin orders (part of FEAT-05) - Built:** list by status, pack, ship with tracking, deliver, cancel, and a "Refund needed" list. Refunds are made in the Razorpay dashboard, then marked as refunded here.
 - **Phase 4: Commissions (FEAT-04) - Built:** request form, quotes, accept or decline, advance and balance payments, messages, progress photos, shipping, and an admin inbox. Each payment is an ordinary order linked by `commissionId`.
 - **Settings screen (part of FEAT-05) - Built:** pause store, shipping, cash on delivery, advance, announcement, WhatsApp number, mediums.
-- **Photo upload - Built, not tested:** signed for format and folder, 10 MB limit in the browser, several photos per artwork. Needs Cloudinary credentials.
+- **Photo upload:** signed for format and folder, 10 MB limit in the browser, several photos per artwork. Signed uploads to both folders succeeded on 2026-12-19; uploading through the dashboard itself is not yet confirmed.
 
 ## 5. Pending Work
-- **Photo upload:** Cloudinary accepts the key, but the key lacks permission to create images (403 on 2026-12-19). Retest after the owner changes it.
+- **Replace before launch:** the Firebase service account key (`f62ab18f57`) and the Cloudinary secret were pasted in chat. Create new ones, update `server/.env`, then delete the old ones.
 - **Size presets:** not editable in the settings screen yet.
 - **Rest of FEAT-05:** revenue stats, packing slips, emails when a shop order ships.
 - **Artist emails:** set `ADMIN_EMAIL` in `server/.env` to receive commission requests and messages.
-- **Real sign-in:** Google sign-in is built but not yet tested with the real project (`vybs-studio`). It turns on when `VITE_FIREBASE_API_KEY` is set in `client/.env`; the server also needs the service account. Until then both use test accounts. To give someone the dashboard, they sign in once, then run `npm run make-admin -w server -- their@email`.
+- **Real sign-in:** on with the real project (`vybs-studio`); the owner signed in with Google and was made admin on 2026-12-19. To give someone else admin: `npm run make-admin -w server -- email` after they have signed in once, then they sign out and in.
 - **Policy pages:** Privacy, Terms, Shipping and Returns, About and Contact need content from the owner. Razorpay requires them.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
-- **Firestore:** deploy rules and indexes once the Firebase project exists: `firebase deploy --only firestore`.
+- **Firestore:** live in asia-south1. The deny-all rules are published and outside reads return 403. The indexes were added in the console, not with the Firebase CLI.
 - **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
 ## 6. Known Discoveries & Unresolved Questions
 - **Brand name:** `vybs.studio`, chosen by the owner on 2026-12-19. The artist is still called Vybhavi in the copy. `PROJECT_SPEC.md` still has the `{{SITE_NAME}}` placeholder. Internal package names (`@art-store/*`) and browser storage keys are unchanged, so saved carts keep working.
 - **Tailwind CSS version:** Tailwind v3.4 configured and verified.
 - **Node test runner:** Node v22.21.0 built-in test runner with `tsx` executes unit tests swiftly with zero external test framework bloat.
-- **Credentials:** Cloudinary, Resend, the Razorpay webhook secret and the client Firebase values are blank, so real uploads, email and sign-in cannot be tested yet.
+- **Credentials:** Resend and the Razorpay webhook secret are blank, so real email and webhooks cannot be tested yet.
 - **Local demo data:** "Sunset over Ghats" stores a category slug instead of an id, so the Canvas Paintings filter does not show it. Edit it in the admin page and pick the category to fix it.
 - **Whole-rupee prices:** The owner only charges whole rupees, so the admin price field rejects paise. Amounts are still stored as integer paise, which Razorpay requires.
 
 ## 7. Exact Next Steps for Next Session
-1. Test photo upload with Cloudinary credentials.
-2. Add Firebase sign-in once the project exists.
+1. Confirm the first real artwork can be added with photos from the dashboard.
+2. Replace the two shared secrets (see Pending Work).
 3. Write the policy pages with the owner.
