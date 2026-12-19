@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Routes, Route, useLocation } from "react-router-do
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Navbar } from "../components/Navbar";
 import { BottomTabBar } from "../components/BottomTabBar";
+import { PageErrorBoundary } from "../components/PageErrorBoundary";
 import { HomePage } from "../features/catalog/HomePage";
 
 // Loaded when first visited, so shoppers do not download the admin or checkout code.
@@ -49,6 +50,30 @@ const NotFoundPage: React.FC = () => (
   </div>
 );
 
+const Pages: React.FC = () => {
+  const { pathname } = useLocation();
+  return (
+    <PageErrorBoundary path={pathname}>
+      <Suspense fallback={<p className="py-20 text-center text-sm text-muted">Loading...</p>}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/shop/:slug" element={<ProductPage />} />
+          <Route path="/commissions/new" element={<CommissionPage />} />
+          <Route path="/commissions/:id" element={<CommissionDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/admin/*" element={<AdminDashboard />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </PageErrorBoundary>
+  );
+};
+
 const footerLink = "touch-target inline-flex items-center hover:text-sun transition-colors";
 
 const queryClient = new QueryClient({
@@ -71,22 +96,7 @@ export const App: React.FC = () => {
 
           {/* Main Content Area */}
           <main className="flex-1">
-            <Suspense fallback={<p className="py-20 text-center text-sm text-muted">Loading...</p>}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/shop" element={<ShopPage />} />
-                <Route path="/shop/:slug" element={<ProductPage />} />
-                <Route path="/commissions/new" element={<CommissionPage />} />
-                <Route path="/commissions/:id" element={<CommissionDetailPage />} />
-                <Route path="/cart" element={<CartPage />} />
-                <Route path="/checkout" element={<CheckoutPage />} />
-                <Route path="/orders" element={<OrdersPage />} />
-                <Route path="/orders/:id" element={<OrderPage />} />
-                <Route path="/account" element={<AccountPage />} />
-                <Route path="/admin/*" element={<AdminDashboard />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
+            <Pages />
           </main>
 
           <footer className="bg-text text-white pt-14 pb-40 md:pb-14">

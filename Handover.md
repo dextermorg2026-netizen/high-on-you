@@ -50,7 +50,8 @@
 - **Policy pages:** Privacy, Terms, Shipping and Returns, About and Contact need content from the owner. Razorpay requires them.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
-- **Deploy:** `render.yaml` is ready but nothing is deployed. After the first deploy: add the site address to Firebase authorised domains, check `TRUST_PROXY_HOPS`, set the Razorpay webhook. At launch: always-on plan and remove `noindex`.
+- **Deploy:** test site on Render from `render.yaml` since 2026-12-19: https://vybs-studio.onrender.com and https://vybs-studio-api.onrender.com. Pushing to `main` (github.com/dextermorg2026-netizen/high-on-you, public by the owner's choice) redeploys it. Right after the first deploy Render returned 404 for some files, so check every page file after each deploy. Still to do: confirm rate limits count each visitor separately (`TRUST_PROXY_HOPS`), set the Razorpay webhook. At launch: always-on plan and remove `noindex`.
+- **Package warnings:** safe fixes applied 2026-12-19. `vite`, `zod` and `react-router-dom` still need major upgrades, with a full retest.
 - **Firestore:** live in asia-south1. The deny-all rules are published and outside reads return 403. The indexes were added in the console, not with the Firebase CLI.
 - **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
