@@ -18,10 +18,10 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" aria-label="Vybhavi Art, home" className="touch-target flex items-center gap-2.5">
+        <Link to="/" aria-label="vybs.studio, home" className="touch-target flex items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="w-9 h-9" />
           <span className="font-display text-2xl font-extrabold tracking-tight text-text">
-            Vybhavi<span className="text-pink-deep"> Art</span>
+            vybs<span className="text-pink-deep">.studio</span>
           </span>
         </Link>
 

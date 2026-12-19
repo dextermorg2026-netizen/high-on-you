@@ -16,7 +16,7 @@ export const ProductPage: React.FC = () => {
   const [zoomOpen, setZoomOpen] = useState(false);
 
   useEffect(() => {
-    if (product) document.title = `${product.title} | Vybhavi Art`;
+    if (product) document.title = `${product.title} | vybs.studio`;
   }, [product]);
 
   if (isLoading) {

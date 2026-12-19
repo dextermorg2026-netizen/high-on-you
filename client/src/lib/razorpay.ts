@@ -66,7 +66,7 @@ export async function openRazorpay(order: Order, email?: string): Promise<Razorp
       order_id: razorpayOrderId,
       amount: order.total,
       currency: "INR",
-      name: "Vybhavi Art",
+      name: "vybs.studio",
       description: `Order ${order.orderNumber}`,
       prefill: {
         name: order.shippingAddress.name,

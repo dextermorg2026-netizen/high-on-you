@@ -54,7 +54,7 @@
 - **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
 ## 6. Known Discoveries & Unresolved Questions
-- **Brand name:** Set as placeholder `{{SITE_NAME}}` in spec (artist: Vybhavi; Instagram: `artsyvybhs`, `viby.art`). Defaulting to "Vybhavi Art".
+- **Brand name:** `vybs.studio`, chosen by the owner on 2026-12-19. The artist is still called Vybhavi in the copy. `PROJECT_SPEC.md` still has the `{{SITE_NAME}}` placeholder. Internal package names (`@art-store/*`) and browser storage keys are unchanged, so saved carts keep working.
 - **Tailwind CSS version:** Tailwind v3.4 configured and verified.
 - **Node test runner:** Node v22.21.0 built-in test runner with `tsx` executes unit tests swiftly with zero external test framework bloat.
 - **Credentials:** Cloudinary, Resend, the Razorpay webhook secret and the client Firebase values are blank, so real uploads, email and sign-in cannot be tested yet.

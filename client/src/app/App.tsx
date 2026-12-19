@@ -33,7 +33,7 @@ const PageChange: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
     const title = TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1];
-    document.title = title ? `${title} | Vybhavi Art` : "Vybhavi Art | Original paintings and custom artwork";
+    document.title = title ? `${title} | vybs.studio` : "vybs.studio | Original paintings and custom artwork";
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
@@ -92,7 +92,7 @@ export const App: React.FC = () => {
           <footer className="bg-text text-white pt-14 pb-40 md:pb-14">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
               <div className="space-y-2">
-                <p className="font-display font-extrabold text-5xl sm:text-7xl tracking-tight">Vybhavi Art</p>
+                <p className="font-display font-extrabold text-5xl sm:text-7xl tracking-tight">vybs.studio</p>
                 <p className="text-white/80">Made by hand in Bengaluru, India</p>
               </div>
               <div className="flex flex-wrap gap-x-6 font-semibold">
@@ -109,7 +109,7 @@ export const App: React.FC = () => {
                   Terms of Service
                 </a>
               </div>
-              <p className="text-sm text-white/80">© {new Date().getFullYear()} Vybhavi Art. All rights reserved.</p>
+              <p className="text-sm text-white/80">© {new Date().getFullYear()} vybs.studio. All rights reserved.</p>
             </div>
           </footer>
 

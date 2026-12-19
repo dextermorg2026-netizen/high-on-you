@@ -1,8 +1,8 @@
 {
-  "name": "art-store-monorepo",
+  "name": "vybs-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Production-grade e-commerce monorepo for Vybhavi Art",
+  "description": "Production-grade e-commerce monorepo for vybs.studio",
   "workspaces": [
     "shared",
     "server",
