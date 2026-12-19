@@ -1,23 +1,9 @@
-import React, { useState } from "react";
-import { Trash2, Plus, Eye, EyeOff } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Trash2, Plus, Eye, EyeOff, Pencil } from "lucide-react";
 import { useAdminProducts, useAdminCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from "./api";
 import { formatPaise } from "../../lib/format";
-import { ProductStatus } from "@art-store/shared";
-
-const emptyForm = {
-  title: "",
-  description: "",
-  categoryId: "",
-  priceInr: "",
-  stock: "1",
-  medium: "",
-  width: "",
-  height: "",
-  unit: "cm" as "cm" | "in",
-  framed: false,
-  imageUrl: "",
-  imageAlt: "",
-};
+import { Product, ProductStatus } from "@art-store/shared";
+import { emptyForm, formToPayload, productToForm } from "./productForm";
 
 export const ProductsManager: React.FC = () => {
   const { data: products, isLoading } = useAdminProducts();
@@ -27,45 +13,39 @@ export const ProductsManager: React.FC = () => {
   const deleteProduct = useDeleteProduct();
   const [form, setForm] = useState(emptyForm);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const save = editing ? updateProduct : createProduct;
 
-  const handleCreate = (e: React.FormEvent) => {
+  // The list can be long on a phone, so bring the form into view when editing starts.
+  useEffect(() => {
+    if (editing) formRef.current?.scrollIntoView({ block: "center" });
+  }, [editing]);
+
+  const openForm = (product: Product | null) => {
+    createProduct.reset();
+    updateProduct.reset();
+    setEditing(product);
+    setForm(product ? productToForm(product, categories?.map((c) => c.id) ?? []) : emptyForm);
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setEditing(null);
+    setForm(emptyForm);
+    setShowForm(false);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const priceInt = Math.round(parseFloat(form.priceInr) * 100);
-    if (!form.title || !form.categoryId || !priceInt || !form.imageUrl) return;
+    const payload = formToPayload(form, editing ?? undefined);
+    if (!form.title || !form.categoryId || !payload.price || !form.imageUrl) return;
 
-    createProduct.mutate(
-      {
-        title: form.title,
-        description: form.description || "Original artwork by Vybhavi.",
-        categoryId: form.categoryId,
-        type: "ready",
-        price: priceInt,
-        stock: parseInt(form.stock, 10) || 1,
-        status: "published",
-        medium: form.medium || "Mixed media",
-        framed: form.framed,
-        dimensions: {
-          width: parseFloat(form.width) || 30,
-          height: parseFloat(form.height) || 40,
-          unit: form.unit,
-        },
-        images: [
-          {
-            url: form.imageUrl,
-            publicId: `manual/${Date.now()}`,
-            width: 800,
-            height: 1000,
-            alt: form.imageAlt || form.title,
-          },
-        ],
-      },
-      {
-        onSuccess: () => {
-          setForm(emptyForm);
-          setShowForm(false);
-        },
-      }
-    );
+    if (editing) {
+      updateProduct.mutate({ id: editing.id, patch: payload }, { onSuccess: closeForm });
+    } else {
+      createProduct.mutate({ ...payload, type: "ready" }, { onSuccess: closeForm });
+    }
   };
 
   const toggleStatus = (id: string, current: ProductStatus) => {
@@ -78,7 +58,7 @@ export const ProductsManager: React.FC = () => {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-lg text-text">Artworks</h2>
         <button
-          onClick={() => setShowForm((v) => !v)}
+          onClick={() => (showForm ? closeForm() : openForm(null))}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-deep text-white text-xs font-medium"
         >
           <Plus className="w-3.5 h-3.5" /> {showForm ? "Close" : "Add Artwork"}
@@ -86,7 +66,12 @@ export const ProductsManager: React.FC = () => {
       </div>
 
       {showForm && (
-        <form onSubmit={handleCreate} className="p-4 rounded-2xl border border-border bg-white space-y-3">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          className="p-4 rounded-2xl border border-border bg-white space-y-3"
+        >
+          <h3 className="text-sm font-medium text-text">{editing ? `Edit "${editing.title}"` : "New artwork"}</h3>
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               required
@@ -130,6 +115,7 @@ export const ProductsManager: React.FC = () => {
             />
             <input
               type="number"
+              min="0"
               placeholder="Stock"
               value={form.stock}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
@@ -176,6 +162,20 @@ export const ProductsManager: React.FC = () => {
             </select>
           </div>
 
+          <label className="flex items-center gap-3 text-sm text-text">
+            Status
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value as ProductStatus })}
+              className="flex-1 px-3 py-2 rounded-lg border border-border text-sm"
+            >
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="hidden">Hidden</option>
+              <option value="sold">Sold</option>
+            </select>
+          </label>
+
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               required
@@ -192,14 +192,14 @@ export const ProductsManager: React.FC = () => {
             />
           </div>
 
-          {createProduct.isError && <p className="text-xs text-danger">{(createProduct.error as Error).message}</p>}
+          {save.isError && <p className="text-xs text-danger">{(save.error as Error).message}</p>}
 
           <button
             type="submit"
-            disabled={createProduct.isPending}
+            disabled={save.isPending}
             className="w-full py-2.5 rounded-lg bg-pink-deep text-white text-sm font-medium disabled:opacity-50"
           >
-            {createProduct.isPending ? "Publishing..." : "Publish Artwork"}
+            {save.isPending ? "Saving..." : editing ? "Save Changes" : "Add Artwork"}
           </button>
         </form>
       )}
@@ -216,6 +216,13 @@ export const ProductsManager: React.FC = () => {
                 <p className="text-sm font-medium text-text truncate">{p.title}</p>
                 <p className="text-xs text-muted">{formatPaise(p.price)} • Stock {p.stock} • {p.status}</p>
               </div>
+              <button
+                onClick={() => openForm(p)}
+                className="p-2 text-muted hover:text-text rounded-lg hover:bg-surface"
+                aria-label={`Edit ${p.title}`}
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
               <button
                 onClick={() => toggleStatus(p.id, p.status)}
                 className="p-2 text-muted hover:text-text rounded-lg hover:bg-surface"

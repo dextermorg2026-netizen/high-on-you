@@ -11,7 +11,7 @@
 - **Database / Auth:** Firestore, Firebase Auth (Client denied direct Firestore access; Express Admin SDK is the sole interface).
 
 ## 3. Git Branch & Working Tree Status
-- **Git Status:** Repository initialized on `main`, with no commits yet. All files are untracked.
+- **Git Status:** Repository initialized on `main`, with local commits only; no remote push has been made.
 
 ## 4. Completed Work
 - Ingested and analyzed `PROJECT_SPEC.md` and `AI_PROTOCOL.md`.
@@ -29,9 +29,10 @@
   - Server: product, category and settings endpoints (public and admin), upload signing endpoint, and a `DataStore` layer (`server/src/lib/db.ts`) that uses Firestore, or a local JSON file when Firebase credentials are absent.
   - Client: Home, Shop, Product, Account (dev sign-in) and Admin (artworks, categories) pages use the API.
   - Fixed BUG-001 and BUG-002; added `server/tests/catalog.test.ts`.
+  - Admin artwork edit form, including status (published, draft, hidden, sold). Form logic is in `client/src/features/admin/productForm.ts`.
 
 ## 5. Pending Work
-- **Rest of Phase 2:** edit form for existing artworks, image upload in the admin form (it takes a pasted URL today), product image zoom, shop availability filter.
+- **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today), product image zoom, shop availability filter.
 - **Cloudinary:** signed uploads do not yet restrict file format or size, which the spec requires.
 - **Firestore:** composite indexes are not defined or documented.
 - **Phase 3 groundwork exists but is unused and untested:** `server/src/lib/razorpay.ts`, `server/src/lib/email.ts`.
@@ -41,9 +42,9 @@
 - **Tailwind CSS version:** Tailwind v3.4 configured and verified.
 - **Node test runner:** Node v22.21.0 built-in test runner with `tsx` executes unit tests swiftly with zero external test framework bloat.
 - **Credentials:** Cloudinary, Resend, the Razorpay webhook secret and the client Firebase values are blank, so real uploads, email and sign-in cannot be tested yet.
-- **Local demo data:** "Sunset over Ghats" stores a category slug instead of an id, so the Canvas Paintings filter does not show it.
+- **Local demo data:** "Sunset over Ghats" stores a category slug instead of an id, so the Canvas Paintings filter does not show it. Edit it in the admin page and pick the category to fix it.
+- **Price display:** `formatPaise` rounds to whole rupees (₹3,999.50 shows as ₹4,000). Fix before checkout so the shown and charged amounts match.
 
 ## 7. Exact Next Steps for Next Session
-1. Add the artwork edit form to `client/src/features/admin/ProductsManager.tsx`.
-2. Add image upload with format and size limits (needs Cloudinary credentials to test).
-3. Finish image zoom and the availability filter, then start FEAT-03.
+1. Add image upload with format and size limits (needs Cloudinary credentials to test).
+2. Finish image zoom and the availability filter, then start FEAT-03.

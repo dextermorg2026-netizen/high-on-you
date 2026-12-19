@@ -15,6 +15,8 @@
 | TEST-009 | Client (E2E) | Submit Commission -> Admin Quote -> Customer Accept | Status advances to `advance_paid` | `npx playwright test e2e/commission.spec.ts` | Scheduled Phase 4 |
 | TEST-010 | Shared (Unit) | Domain Zod schemas & integer paise rules | Validates phone, pincode, address, quotes, and enforces integer paise prices | `npm test -w shared` | PASSED (10/10 tests) |
 | TEST-011 | Server (Integration) | Public catalog hides drafts, category filter, admin auth required | Only published artworks are public; slug and id filters work; no token gives 401 | `npm test -w server` | PASSED (5/5 tests, 2026-12-19) |
+| TEST-012 | Client (Unit) | Admin artwork form: edit round trip, image preservation, paise conversion | Saving without edits changes nothing; other images are kept; prices are integer paise | `npm test -w client` | PASSED (4/4 tests, 2026-12-19) |
+| TEST-013 | Client (Manual) | Edit artwork at phone size, then use the shop category filter | Only edited fields change; artwork appears under its category | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 
 ## Static Analysis & Quality Gate Checklist
 
