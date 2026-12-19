@@ -8,24 +8,26 @@ export default {
     extend: {
       colors: {
         bg: "#FFFFFF",
-        surface: "#FAF7F8",
-        text: "#1F1F24",
-        muted: "#6B6B76",
-        border: "#ECE7EA",
+        surface: "#FFF4F8",
+        text: "#1D1433",
+        muted: "#5F5672",
+        border: "#F3DCE6",
         pink: {
-          DEFAULT: "#F4C6D7",
-          deep: "#E58FB0",
+          DEFAULT: "#FFBFD8",
+          deep: "#C9155D",
         },
         blue: {
-          DEFAULT: "#BFD7EA",
-          deep: "#6C9BC4",
+          DEFAULT: "#C8D3FF",
+          deep: "#2B45D4",
         },
-        success: "#5BAA7C",
-        danger: "#D9534F",
+        sun: "#FFC02E",
+        leaf: "#3DCB93",
+        success: "#0A7A52",
+        danger: "#C0281C",
       },
       fontFamily: {
-        serif: ["'Fraunces'", "'DM Serif Display'", "Georgia", "serif"],
-        sans: ["'Inter'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["'Bricolage Grotesque'", "'Figtree'", "sans-serif"],
+        sans: ["'Figtree'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
       },
       borderRadius: {
         xl: "1rem",
@@ -33,6 +35,7 @@ export default {
       },
       boxShadow: {
         subtle: "0 1px 3px 0 rgba(0, 0, 0, 0.04)",
+        art: "0 18px 40px -12px rgba(29, 20, 51, 0.45)",
         card: "0 2px 8px -2px rgba(31, 31, 36, 0.06)",
       },
     },

@@ -30,7 +30,7 @@ export const CommissionDetailPage: React.FC = () => {
       {c && (
         <>
           <header className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-serif text-text">Custom artwork</h1>
+            <h1 className="text-3xl sm:text-5xl font-display text-text">Custom artwork</h1>
             <p className="text-sm text-muted">
               {c.requestNumber} · {formatDate(c.createdAt)}
             </p>
@@ -70,7 +70,7 @@ export const CommissionDetailPage: React.FC = () => {
           )}
 
           <section className="space-y-1 text-sm">
-            <h2 className="font-serif text-lg text-text">Progress</h2>
+            <h2 className="font-display text-lg text-text">Progress</h2>
             <ol className="space-y-1">
               {c.statusHistory.map((h, i) => (
                 <li key={i} className="flex justify-between gap-4">
@@ -118,7 +118,7 @@ const QuotePanel: React.FC<{ commission: CustomRequest }> = ({ commission: c }) 
   return (
     <section className="p-5 rounded-2xl border border-border bg-surface space-y-4 text-sm">
       <div className="flex justify-between items-baseline">
-        <h2 className="font-serif text-lg text-text">Your quote</h2>
+        <h2 className="font-display text-lg text-text">Your quote</h2>
         <span className="text-xl font-semibold text-text">{formatPaise(c.quote.price)}</span>
       </div>
       <p className="text-muted">Includes delivery. About {c.quote.estimatedDays} days to paint.</p>

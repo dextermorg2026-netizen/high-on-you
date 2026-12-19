@@ -21,7 +21,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="w-14 h-14 rounded-full bg-pink/20 text-pink-deep mx-auto flex items-center justify-center">
           <Lock className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-serif text-text">Admin Access Required</h1>
+        <h1 className="text-2xl font-display text-text">Admin Access Required</h1>
         <p className="text-sm text-muted">Sign in with an admin account to manage the store.</p>
         <button
           onClick={signInDevAdmin}
@@ -41,7 +41,7 @@ export const AdminDashboard: React.FC = () => {
             <Shield className="w-3 h-3" />
             <span>Artist Admin</span>
           </div>
-          <h1 className="text-3xl font-serif text-text">Dashboard</h1>
+          <h1 className="text-4xl sm:text-5xl font-display text-text">Dashboard</h1>
         </div>
       </div>
 
@@ -97,7 +97,7 @@ const OverviewTab: React.FC = () => {
           <span className="text-xs font-medium text-muted">Commissions to Quote</span>
           <Sparkles className="w-4 h-4 text-pink-deep" />
         </div>
-        <p className="text-2xl font-serif text-text mt-2 font-semibold">
+        <p className="text-2xl font-display text-text mt-2 font-semibold">
           {newRequests ? `${newRequests.items.length}${newRequests.nextCursor ? "+" : ""}` : "—"}
         </p>
       </div>
@@ -107,7 +107,7 @@ const OverviewTab: React.FC = () => {
           <span className="text-xs font-medium text-muted">Orders to Pack</span>
           <ShoppingBag className="w-4 h-4 text-blue-deep" />
         </div>
-        <p className="text-2xl font-serif text-text mt-2 font-semibold">
+        <p className="text-2xl font-display text-text mt-2 font-semibold">
           {firstPage ? `${firstPage.items.length}${firstPage.nextCursor ? "+" : ""}` : "—"}
         </p>
         {refundCount > 0 && (
@@ -120,7 +120,7 @@ const OverviewTab: React.FC = () => {
           <span className="text-xs font-medium text-muted">Active Artworks</span>
           <Package className="w-4 h-4 text-success" />
         </div>
-        <p className="text-2xl font-serif text-text mt-2 font-semibold">{activeCount}</p>
+        <p className="text-2xl font-display text-text mt-2 font-semibold">{activeCount}</p>
       </div>
     </div>
   );

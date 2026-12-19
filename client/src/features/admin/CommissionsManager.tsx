@@ -39,7 +39,7 @@ export const CommissionsManager: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-lg text-text">Commissions</h2>
+        <h2 className="font-display text-lg text-text">Commissions</h2>
         <select
           aria-label="Show commissions"
           value={filter}

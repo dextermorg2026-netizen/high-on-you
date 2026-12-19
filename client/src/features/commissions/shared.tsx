@@ -71,7 +71,7 @@ export const RequestDetails: React.FC<{ commission: CustomRequest }> = ({ commis
     </dl>
     {c.progressImages.length > 0 && (
       <div className="space-y-2">
-        <h3 className="font-serif text-base text-text">Progress photos</h3>
+        <h3 className="font-display text-base text-text">Progress photos</h3>
         <PhotoRow photos={c.progressImages.map((p, i) => ({ url: p.url, alt: p.caption || `progress photo ${i + 1}` }))} />
       </div>
     )}
@@ -100,7 +100,7 @@ export const MessageThread: React.FC<{ commission: CustomRequest; viewer: "custo
 
   return (
     <section className="space-y-3 text-sm">
-      <h3 className="font-serif text-base text-text">Messages</h3>
+      <h3 className="font-display text-base text-text">Messages</h3>
       {commission.messages.length === 0 && <p className="text-muted">No messages yet.</p>}
       <ul className="space-y-2">
         {commission.messages.map((m, i) => {

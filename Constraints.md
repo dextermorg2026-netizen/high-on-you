@@ -15,7 +15,7 @@
 | Component | Permitted Technology | Notes |
 |---|---|---|
 | Frontend | React 18 + Vite + TypeScript | Strict TypeScript mode |
-| Styling | Tailwind CSS | Mobile-first, custom pastel palette |
+| Styling | Tailwind CSS | Mobile-first, custom vibrant palette |
 | Routing | React Router (v6+) | SPA with route-level code splitting |
 | State Management | TanStack Query + Zustand | Zustand for cart (persisted in localStorage) |
 | Forms & Validation | React Hook Form + Zod | Client + Server schema validation |
@@ -37,6 +37,6 @@
 
 ## 4. Design & UX Constraints
 - **Primary device target:** Mobile viewport (approx 85% traffic). Touch targets must be >= 44px.
-- **Color tokens:** Follow exact palette (`--bg: #FFFFFF`, `--surface: #FAF7F8`, `--text: #1F1F24`, `--muted: #6B6B76`, `--border: #ECE7EA`, `--pink: #F4C6D7`, `--pink-deep: #E58FB0`, `--blue: #BFD7EA`, `--blue-deep: #6C9BC4`).
-- **Typography:** Soft serif headings (e.g. Fraunces / DM Serif Display), Inter body. Minimum 14px body text, 16px default on mobile.
+- **Color tokens:** Use the tokens in `client/tailwind.config.js` (pink, blue, sun, leaf, ink). The owner replaced the original pastel palette; see DEC-010.
+- **Typography:** Bricolage Grotesque headings, Figtree body. Minimum 14px body text, 16px default on mobile.
 - **Accessibility:** WCAG AA contrast, alt text on all artworks, visible focus indicators, respect `prefers-reduced-motion`.

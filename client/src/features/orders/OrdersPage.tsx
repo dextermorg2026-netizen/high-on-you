@@ -15,12 +15,12 @@ export const OrdersPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
-      <h1 className="text-3xl font-serif text-text">My Orders</h1>
+      <h1 className="text-4xl sm:text-5xl font-display text-text">My Orders</h1>
 
       {!user && <SignInPrompt />}
       {commissions && commissions.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-serif text-text">Custom artwork</h2>
+          <h2 className="text-lg font-display text-text">Custom artwork</h2>
           <ul className="space-y-3">
             {commissions.map((c) => (
               <li key={c.id}>
@@ -37,7 +37,7 @@ export const OrdersPage: React.FC = () => {
               </li>
             ))}
           </ul>
-          <h2 className="pt-3 text-lg font-serif text-text">Orders and payments</h2>
+          <h2 className="pt-3 text-lg font-display text-text">Orders and payments</h2>
         </section>
       )}
 

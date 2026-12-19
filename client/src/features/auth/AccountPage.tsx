@@ -9,7 +9,7 @@ export const AccountPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
-      <h1 className="text-3xl font-serif text-text">Account</h1>
+      <h1 className="text-4xl sm:text-5xl font-display text-text">Account</h1>
       <p className="text-sm text-muted">Manage your saved addresses, contact information, and security preferences.</p>
 
       {!firebaseConfigured && (
@@ -31,7 +31,7 @@ export const AccountPage: React.FC = () => {
                 {user.role === "admin" ? <Shield className="w-5 h-5" /> : <User className="w-5 h-5" />}
               </div>
               <div>
-                <p className="font-serif font-medium text-text">{user.name}</p>
+                <p className="font-display font-medium text-text">{user.name}</p>
                 <p className="text-xs text-muted">{user.email}</p>
                 <p className="text-[10px] uppercase tracking-wide text-pink-deep font-semibold mt-0.5">{user.role}</p>
               </div>
@@ -52,7 +52,7 @@ export const AccountPage: React.FC = () => {
             </button>
           </div>
           <section className="space-y-3">
-            <h2 className="text-lg font-serif text-text">Saved addresses</h2>
+            <h2 className="text-lg font-display text-text">Saved addresses</h2>
             <AddressBook />
           </section>
         </>

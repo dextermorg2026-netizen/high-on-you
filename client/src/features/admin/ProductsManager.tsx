@@ -62,7 +62,7 @@ export const ProductsManager: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-lg text-text">Artworks</h2>
+        <h2 className="font-display text-lg text-text">Artworks</h2>
         <button
           onClick={() => (showForm ? closeForm() : openForm(null))}
           className="touch-target inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pink-deep text-white text-xs font-medium"

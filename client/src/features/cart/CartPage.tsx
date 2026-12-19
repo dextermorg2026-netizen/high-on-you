@@ -12,7 +12,7 @@ export const CartPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-serif text-text">Your Cart</h1>
+        <h1 className="text-4xl sm:text-5xl font-display text-text">Your Cart</h1>
         <span className="text-sm text-muted">{count} {count === 1 ? "item" : "items"}</span>
       </div>
 
@@ -22,7 +22,7 @@ export const CartPage: React.FC = () => {
             <ShoppingBag className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-serif text-text">Your cart is empty</h2>
+            <h2 className="text-lg font-display text-text">Your cart is empty</h2>
             <p className="text-sm text-muted">Discover one-of-a-kind original paintings in the shop.</p>
           </div>
           <Link
@@ -44,7 +44,7 @@ export const CartPage: React.FC = () => {
                   className="w-16 h-20 rounded-lg object-cover bg-surface"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
-                  <Link to={`/shop/${product.slug}`} className="block font-serif font-medium text-text truncate">
+                  <Link to={`/shop/${product.slug}`} className="block font-display font-medium text-text truncate">
                     {product.title}
                   </Link>
                   <p className="text-sm font-medium text-text">{formatPaise(product.price * qty)}</p>
@@ -85,7 +85,7 @@ export const CartPage: React.FC = () => {
           </div>
 
           <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
-            <div className="flex justify-between items-center text-lg font-serif">
+            <div className="flex justify-between items-center text-lg font-display">
               <span>Subtotal:</span>
               <span className="font-semibold text-text">{formatPaise(subtotalPaise())}</span>
             </div>

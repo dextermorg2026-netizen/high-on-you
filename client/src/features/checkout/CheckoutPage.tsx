@@ -86,16 +86,16 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
-      <h1 className="text-3xl font-serif text-text">Checkout</h1>
+      <h1 className="text-4xl sm:text-5xl font-display text-text">Checkout</h1>
       <div className="grid md:grid-cols-[1fr_20rem] gap-8 items-start">
         <div className="space-y-8">
           <section className="space-y-3">
-            <h2 className="text-lg font-serif text-text">Delivery address</h2>
+            <h2 className="text-lg font-display text-text">Delivery address</h2>
             <AddressBook selectedId={addressId} onSelect={setChosenAddress} />
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-serif text-text">Payment</h2>
+            <h2 className="text-lg font-display text-text">Payment</h2>
             <MethodOption
               label="Pay online"
               hint="UPI, cards or netbanking through Razorpay"
@@ -114,7 +114,7 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         <aside className="p-5 rounded-2xl bg-surface border border-border space-y-4">
-          <h2 className="text-lg font-serif text-text">Order summary</h2>
+          <h2 className="text-lg font-display text-text">Order summary</h2>
           {quote.isLoading && <p className="text-sm text-muted">Calculating your total...</p>}
           {quote.data && !quote.isError && <OrderTotals {...quote.data} />}
 
@@ -170,7 +170,7 @@ const MethodOption: React.FC<{ label: string; hint: string; checked: boolean; on
 
 const Message: React.FC<{ title: string; text: string; children: React.ReactNode }> = ({ title, text, children }) => (
   <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-    <h1 className="text-2xl font-serif text-text">{title}</h1>
+    <h1 className="text-2xl font-display text-text">{title}</h1>
     <p className="text-sm text-muted">{text}</p>
     {children}
   </div>

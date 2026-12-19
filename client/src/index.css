@@ -2,20 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: #FFFFFF;
-  --surface: #FAF7F8;
-  --text: #1F1F24;
-  --muted: #6B6B76;
-  --border: #ECE7EA;
-  --pink: #F4C6D7;
-  --pink-deep: #E58FB0;
-  --blue: #BFD7EA;
-  --blue-deep: #6C9BC4;
-  --success: #5BAA7C;
-  --danger: #D9534F;
-}
-
 @layer base {
   body {
     @apply bg-bg text-text text-base leading-relaxed;
@@ -23,7 +9,12 @@
   }
 
   h1, h2, h3, h4 {
-    @apply font-serif text-text tracking-tight;
+    @apply font-display font-bold text-text tracking-tight;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-blue-deep;
   }
 }
 
@@ -48,5 +39,51 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Coloured mats around artworks, cycling through the paintbox */
+.art-mat {
+  background: theme("colors.pink.DEFAULT");
+}
+.art-grid > :nth-child(4n + 2) .art-mat {
+  background: theme("colors.blue.DEFAULT");
+}
+.art-grid > :nth-child(4n + 3) .art-mat {
+  background: theme("colors.sun");
+}
+.art-grid > :nth-child(4n + 4) .art-mat {
+  background: theme("colors.leaf");
+}
+
+/* Paint runs down when a page opens; splashes turn slowly */
+@media (prefers-reduced-motion: no-preference) {
+  .paint-drip {
+    transform-origin: top;
+    animation: drip 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .paint-splash {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: splash 14s ease-in-out infinite alternate;
+  }
+  .paint-splash-slow {
+    animation-duration: 20s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes drip {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes splash {
+  from {
+    transform: rotate(-8deg) scale(0.97);
+  }
+  to {
+    transform: rotate(10deg) scale(1.04);
   }
 }

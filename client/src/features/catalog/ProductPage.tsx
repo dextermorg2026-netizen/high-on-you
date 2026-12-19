@@ -26,7 +26,7 @@ export const ProductPage: React.FC = () => {
   if (isError || !product) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-serif text-text">Artwork not found</h1>
+        <h1 className="text-2xl font-display text-text">Artwork not found</h1>
         <p className="text-sm text-muted">It may have sold or been removed.</p>
         <Link to="/shop" className="inline-flex items-center gap-2 text-pink-deep font-medium text-sm">
           <ArrowLeft className="w-4 h-4" /> Back to Shop
@@ -39,10 +39,11 @@ export const ProductPage: React.FC = () => {
   const image = product.images[activeImage] || product.images[0];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 md:pb-12">
-      <div className="grid md:grid-cols-2 gap-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-32 md:pb-12">
+      <div className="grid md:grid-cols-2 gap-8 lg:gap-14">
         <div className="space-y-3">
-          <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-border">
+          <div className="art-mat rounded-2xl p-3 sm:p-6">
+            <div className="aspect-[4/5] rounded-lg overflow-hidden bg-white">
             {image && (
               <button
                 type="button"
@@ -56,6 +57,7 @@ export const ProductPage: React.FC = () => {
                 </span>
               </button>
             )}
+            </div>
           </div>
           {product.images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
@@ -76,8 +78,8 @@ export const ProductPage: React.FC = () => {
 
         <div className="space-y-5">
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-serif text-text">{product.title}</h1>
-            <p className="text-2xl font-semibold text-text">{formatPaise(product.price)}</p>
+            <h1 className="text-3xl sm:text-5xl font-display text-text">{product.title}</h1>
+            <p className="text-3xl font-bold text-pink-deep">{formatPaise(product.price)}</p>
             {isSold && (
               <span className="inline-block px-2.5 py-0.5 rounded-full bg-danger/10 text-danger text-xs font-semibold">
                 Sold Out
@@ -93,7 +95,7 @@ export const ProductPage: React.FC = () => {
             <div>
               <dt className="text-xs text-muted">Dimensions</dt>
               <dd className="text-text font-medium">
-                {product.dimensions.width} x {product.dimensions.height} {product.dimensions.unit}
+                {product.dimensions.width} × {product.dimensions.height} {product.dimensions.unit}
               </dd>
             </div>
             <div>
@@ -102,11 +104,11 @@ export const ProductPage: React.FC = () => {
             </div>
           </dl>
 
-          <p className="text-sm text-muted leading-relaxed whitespace-pre-line">{product.description}</p>
+          <p className="text-base text-text leading-relaxed whitespace-pre-line">{product.description}</p>
 
-          <div className="grid grid-cols-2 gap-3 text-xs text-muted">
+          <div className="grid grid-cols-2 gap-3 text-sm text-muted">
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-blue-deep" /> Safe, insured shipping
+              <Truck className="w-4 h-4 text-blue-deep" /> Delivery across India
             </div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-pink-deep" /> Secure UPI &amp; card payments

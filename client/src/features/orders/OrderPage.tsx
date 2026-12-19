@@ -30,7 +30,7 @@ export const OrderPage: React.FC = () => {
       {order && (
         <>
           <header className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-serif text-text">
+            <h1 className="text-3xl sm:text-5xl font-display text-text">
               {order.status === "confirmed" ? order.commissionId ? "Thank you! We have your payment" : "Thank you! Your order is confirmed" : `Order ${order.orderNumber}`}
             </h1>
             <p className="text-sm text-muted">
@@ -57,7 +57,7 @@ export const OrderPage: React.FC = () => {
 
           {order.tracking && (
             <section className="p-5 rounded-2xl border border-border bg-white text-sm space-y-1">
-              <h2 className="font-serif text-lg text-text">Tracking</h2>
+              <h2 className="font-display text-lg text-text">Tracking</h2>
               <p className="text-muted">
                 {order.tracking.courier}: {order.tracking.trackingId}
               </p>
@@ -80,7 +80,7 @@ export const OrderPage: React.FC = () => {
 
           <section className="grid sm:grid-cols-2 gap-6 text-sm">
             <div className="space-y-1">
-              <h2 className="font-serif text-lg text-text">Delivering to</h2>
+              <h2 className="font-display text-lg text-text">Delivering to</h2>
               <p className="text-text">{order.shippingAddress.name}</p>
               <p className="text-muted">
                 {[
@@ -94,7 +94,7 @@ export const OrderPage: React.FC = () => {
               </p>
             </div>
             <div className="space-y-1">
-              <h2 className="font-serif text-lg text-text">Progress</h2>
+              <h2 className="font-display text-lg text-text">Progress</h2>
               <ol className="space-y-1">
                 {order.statusHistory.map((h, i) => (
                   <li key={i} className="flex justify-between gap-4">

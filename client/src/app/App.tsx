@@ -41,13 +41,15 @@ const PageChange: React.FC = () => {
 
 const NotFoundPage: React.FC = () => (
   <div className="max-w-md mx-auto px-4 py-20 text-center space-y-4">
-    <h1 className="text-2xl font-serif text-text">We could not find that page</h1>
+    <h1 className="text-2xl font-display text-text">We could not find that page</h1>
     <p className="text-sm text-muted">The link may be old or mistyped.</p>
     <Link to="/shop" className="inline-block px-6 py-3 rounded-full bg-pink-deep text-white text-sm font-medium">
       Explore artwork
     </Link>
   </div>
 );
+
+const footerLink = "touch-target inline-flex items-center hover:text-sun transition-colors";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,39 +89,27 @@ export const App: React.FC = () => {
             </Suspense>
           </main>
 
-          {/* Footer (Desktop & Tablet) */}
-          <footer className="border-t border-border bg-surface/80 py-8 px-4 sm:px-6 lg:px-8 text-xs text-muted mb-16 md:mb-0">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <span className="font-serif font-semibold text-text text-sm">Vybhavi Art</span>
-                <span>•</span>
-                <span>Bengaluru, India</span>
+          <footer className="bg-text text-white pt-14 pb-40 md:pb-14">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+              <div className="space-y-2">
+                <p className="font-display font-extrabold text-5xl sm:text-7xl tracking-tight">Vybhavi Art</p>
+                <p className="text-white/80">Made by hand in Bengaluru, India</p>
               </div>
-              <div className="flex items-center gap-6">
-                <a
-                  href="https://instagram.com/artsyvybhs"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-text transition-colors"
-                >
+              <div className="flex flex-wrap gap-x-6 font-semibold">
+                <a href="https://instagram.com/artsyvybhs" target="_blank" rel="noreferrer" className={footerLink}>
                   @artsyvybhs
                 </a>
-                <a
-                  href="https://instagram.com/viby.art"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-text transition-colors"
-                >
+                <a href="https://instagram.com/viby.art" target="_blank" rel="noreferrer" className={footerLink}>
                   @viby.art
                 </a>
-                <a href="#privacy" className="hover:text-text transition-colors">
+                <a href="#privacy" className={footerLink}>
                   Privacy Policy
                 </a>
-                <a href="#terms" className="hover:text-text transition-colors">
+                <a href="#terms" className={footerLink}>
                   Terms of Service
                 </a>
               </div>
-              <div>© {new Date().getFullYear()} Vybhavi Art. All rights reserved.</div>
+              <p className="text-sm text-white/80">© {new Date().getFullYear()} Vybhavi Art. All rights reserved.</p>
             </div>
           </footer>
 

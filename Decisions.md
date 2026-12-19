@@ -62,3 +62,10 @@
 - **Context:** A commission has up to two payments (advance and balance). Both need the same Razorpay, webhook, expiry and refund handling as shop orders.
 - **Decision:** Each payment creates an order with `source: "commission"`. Confirming it moves the commission forward in the same transaction, and only if that payment is still due. Quoted prices include delivery, and advances round up to a whole rupee.
 - **Consequences:** There is one payment path to maintain. Duplicate or late commission payments are flagged for refund. Commission orders are left out of the admin packing list.
+
+## DEC-010: Vibrant Redesign
+- **Date:** 2026-12-19
+- **Status:** Accepted (requested by the owner)
+- **Context:** The owner wants a modern, vibrant site. `PROJECT_SPEC.md` section 5 asks for a minimal pastel design.
+- **Decision:** Use hot pink, cobalt, marigold and green, with bold headings, paint drips under coloured headings and coloured mats around artworks. This replaces section 5's palette, fonts and "subtle" styling. Mobile-first layout, 44px touch targets and reduced-motion support stay.
+- **Consequences:** The spec's design section is out of date until the owner approves editing it.
