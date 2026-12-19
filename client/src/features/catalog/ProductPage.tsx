@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShieldCheck, Truck, ArrowLeft, ZoomIn } from "lucide-react";
 import { useProduct } from "./api";
@@ -14,6 +14,10 @@ export const ProductPage: React.FC = () => {
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+
+  useEffect(() => {
+    if (product) document.title = `${product.title} | Vybhavi Art`;
+  }, [product]);
 
   if (isLoading) {
     return <div className="max-w-5xl mx-auto px-4 py-12 text-center text-muted text-sm">Loading artwork...</div>;
