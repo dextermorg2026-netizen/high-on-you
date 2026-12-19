@@ -10,6 +10,7 @@ export function useCategories() {
 }
 
 export interface ProductsQueryParams {
+  q?: string;
   category?: string;
   availability?: "available" | "sold";
   sort?: "newest" | "price_asc" | "price_desc";
@@ -35,6 +36,7 @@ export function useProductPages(params: ProductsQueryParams) {
         category: params.category,
         availability: params.availability,
         sort: params.sort,
+        q: params.q,
         cursor: pageParam,
       }),
     initialPageParam: undefined as string | undefined,

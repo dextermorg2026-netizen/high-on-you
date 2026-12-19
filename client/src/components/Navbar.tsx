@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Search, Sparkles } from "lucide-react";
+import { ShoppingBag, Search, Sparkles, User } from "lucide-react";
 import { useCartStore } from "../features/cart/cartStore";
 
 export const Navbar: React.FC = () => {
@@ -46,13 +46,21 @@ export const Navbar: React.FC = () => {
 
         {/* Actions (Search, Cart) */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Link
+            to="/shop?search"
             aria-label="Search artwork"
             className="touch-target p-2 text-muted hover:text-text rounded-full hover:bg-surface transition-colors flex items-center justify-center"
           >
             <Search className="w-5 h-5" />
-          </button>
+          </Link>
+
+          <Link
+            to="/account"
+            aria-label="Account"
+            className="touch-target hidden md:flex p-2 text-muted hover:text-text rounded-full hover:bg-surface transition-colors items-center justify-center"
+          >
+            <User className="w-5 h-5" />
+          </Link>
 
           <Link
             to="/cart"

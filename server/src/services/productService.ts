@@ -12,6 +12,7 @@ function slugify(title: string): string {
 }
 
 export interface ProductListQuery {
+  q?: string;
   category?: string;
   status?: string;
   type?: string;
@@ -19,6 +20,14 @@ export interface ProductListQuery {
   sort: "newest" | "price_asc" | "price_desc";
   cursor?: string;
   limit: number;
+}
+
+// Firestore has no text search. One artist's catalog is small enough to filter here.
+const SEARCH_LIMIT = 500;
+
+function matchesSearch(product: Product, words: string[]): boolean {
+  const text = [product.title, product.medium, product.description, ...product.tags].join(" ").toLowerCase();
+  return words.every((word) => text.includes(word));
 }
 
 /** Products store a category id, but the storefront filters by slug. Accepts either. */
@@ -50,6 +59,12 @@ export async function listProducts(
 
   const orderByField = query.sort === "newest" ? "createdAt" : "price";
   const orderDirection = query.sort === "price_asc" ? "asc" : "desc";
+
+  const words = query.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length > 0) {
+    const all = await db.list<Product>(COLLECTION, { where, orderByField, orderDirection, limit: SEARCH_LIMIT });
+    return { items: all.map((d) => d.data).filter((p) => matchesSearch(p, words)), nextCursor: null };
+  }
 
   const docs = await db.list<Product>(COLLECTION, {
     where,

@@ -81,6 +81,13 @@ test("category filter accepts a slug or an id", async () => {
   assert.deepEqual(await titles("category=unknown"), []);
 });
 
+test("search matches every word and never finds drafts", async () => {
+  assert.deepEqual(await titles("q=SKETCH"), ["Public Sketch"]);
+  assert.deepEqual(await titles("q=pencil%20canvas"), ["Public Canvas"]);
+  assert.deepEqual(await titles("q=draft"), []);
+  assert.deepEqual(await titles("q=%20"), ["Public Canvas", "Public Sketch"]);
+});
+
 test("availability filter separates sold artworks", async () => {
   assert.deepEqual(await titles("availability=available"), ["Public Canvas", "Public Sketch"]);
   assert.deepEqual(await titles("availability=sold"), ["Sold Sketch"]);

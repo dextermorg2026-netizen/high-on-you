@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Trash2, Plus, Eye, EyeOff, Pencil } from "lucide-react";
+import { Plus, Eye, EyeOff, Pencil } from "lucide-react";
 import { useAdminProducts, useAdminCategories, useCreateProduct, useUpdateProduct, useDeleteProduct } from "./api";
 import { formatPaise } from "../../lib/format";
 import { Product, ProductStatus } from "@art-store/shared";
+import { DeleteButton } from "../../components/DeleteButton";
 import { ProductImagesField } from "./ProductImagesField";
 import { sizedImage } from "../../lib/images";
 import { emptyForm, formToPayload, productToForm } from "./productForm";
@@ -64,7 +65,7 @@ export const ProductsManager: React.FC = () => {
         <h2 className="font-serif text-lg text-text">Artworks</h2>
         <button
           onClick={() => (showForm ? closeForm() : openForm(null))}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-deep text-white text-xs font-medium"
+          className="touch-target inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pink-deep text-white text-xs font-medium"
         >
           <Plus className="w-3.5 h-3.5" /> {showForm ? "Close" : "Add Artwork"}
         </button>
@@ -83,13 +84,13 @@ export const ProductsManager: React.FC = () => {
               placeholder="Title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <select
               required
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             >
               <option value="">Select category...</option>
               {categories?.map((c) => (
@@ -105,7 +106,7 @@ export const ProductsManager: React.FC = () => {
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             rows={2}
-            className="w-full px-3 py-2 rounded-lg border border-border text-sm"
+            className="w-full touch-target px-3 py-2 rounded-lg border border-border text-base"
           />
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -117,7 +118,7 @@ export const ProductsManager: React.FC = () => {
               placeholder="Price (INR)"
               value={form.priceInr}
               onChange={(e) => setForm({ ...form, priceInr: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <input
               type="number"
@@ -125,13 +126,13 @@ export const ProductsManager: React.FC = () => {
               placeholder="Stock"
               value={form.stock}
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <input
               placeholder="Medium"
               value={form.medium}
               onChange={(e) => setForm({ ...form, medium: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <label className="flex items-center gap-2 text-sm text-text px-1">
               <input
@@ -149,19 +150,19 @@ export const ProductsManager: React.FC = () => {
               placeholder="Width"
               value={form.width}
               onChange={(e) => setForm({ ...form, width: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <input
               type="number"
               placeholder="Height"
               value={form.height}
               onChange={(e) => setForm({ ...form, height: e.target.value })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             />
             <select
               value={form.unit}
               onChange={(e) => setForm({ ...form, unit: e.target.value as "cm" | "in" })}
-              className="px-3 py-2 rounded-lg border border-border text-sm"
+              className="touch-target px-3 py-2 rounded-lg border border-border text-base"
             >
               <option value="cm">cm</option>
               <option value="in">in</option>
@@ -173,7 +174,7 @@ export const ProductsManager: React.FC = () => {
             <select
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as ProductStatus })}
-              className="flex-1 px-3 py-2 rounded-lg border border-border text-sm"
+              className="flex-1 touch-target px-3 py-2 rounded-lg border border-border text-base"
             >
               <option value="published">Published</option>
               <option value="draft">Draft</option>
@@ -214,25 +215,23 @@ export const ProductsManager: React.FC = () => {
               </div>
               <button
                 onClick={() => openForm(p)}
-                className="p-2 text-muted hover:text-text rounded-lg hover:bg-surface"
+                className="touch-target inline-flex items-center justify-center text-muted hover:text-text rounded-lg hover:bg-surface"
                 aria-label={`Edit ${p.title}`}
               >
                 <Pencil className="w-4 h-4" />
               </button>
               <button
                 onClick={() => toggleStatus(p.id, p.status)}
-                className="p-2 text-muted hover:text-text rounded-lg hover:bg-surface"
+                className="touch-target inline-flex items-center justify-center text-muted hover:text-text rounded-lg hover:bg-surface"
                 aria-label="Toggle published status"
               >
                 {p.status === "published" ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               </button>
-              <button
-                onClick={() => deleteProduct.mutate(p.id)}
-                className="p-2 text-muted hover:text-danger rounded-lg hover:bg-surface"
-                aria-label={`Delete ${p.title}`}
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <DeleteButton
+                name={p.title}
+                busy={deleteProduct.isPending}
+                onDelete={() => deleteProduct.mutate(p.id)}
+              />
             </div>
           ))}
         </div>

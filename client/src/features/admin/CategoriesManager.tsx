@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { DeleteButton } from "../../components/DeleteButton";
 import { useAdminCategories, useCreateCategory, useDeleteCategory } from "./api";
 
 export const CategoriesManager: React.FC = () => {
@@ -28,18 +29,18 @@ export const CategoriesManager: React.FC = () => {
             setSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
           }}
           placeholder="Category name (e.g. Sketches)"
-          className="flex-1 px-3 py-2 rounded-lg border border-border text-sm"
+          className="flex-1 touch-target px-3 py-2 rounded-lg border border-border text-base"
         />
         <input
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="slug"
-          className="sm:w-40 px-3 py-2 rounded-lg border border-border text-sm"
+          className="sm:w-40 touch-target px-3 py-2 rounded-lg border border-border text-base"
         />
         <button
           type="submit"
           disabled={createCategory.isPending}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-pink-deep text-white text-sm font-medium disabled:opacity-50"
+          className="touch-target inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-pink-deep text-white text-sm font-medium disabled:opacity-50"
         >
           <Plus className="w-4 h-4" /> Add
         </button>
@@ -60,13 +61,11 @@ export const CategoriesManager: React.FC = () => {
                 <p className="text-sm font-medium text-text">{c.name}</p>
                 <p className="text-xs text-muted">/{c.slug}</p>
               </div>
-              <button
-                onClick={() => deleteCategory.mutate(c.id)}
-                className="p-2 text-muted hover:text-danger rounded-lg hover:bg-surface"
-                aria-label={`Delete ${c.name}`}
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <DeleteButton
+                name={c.name}
+                busy={deleteCategory.isPending}
+                onDelete={() => deleteCategory.mutate(c.id)}
+              />
             </div>
           ))}
         </div>

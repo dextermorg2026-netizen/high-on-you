@@ -42,7 +42,7 @@ export const ProductImagesField: React.FC<ProductImagesFieldProps> = ({ images, 
                 const alt = e.target.value;
                 onChange((all) => all.map((x) => (x.publicId === image.publicId ? { ...x, alt } : x)));
               }}
-              className="mt-0.5 w-full px-2 py-1.5 rounded-lg border border-border text-sm text-text"
+              className="mt-0.5 w-full touch-target px-2 py-1.5 rounded-lg border border-border text-base text-text"
             />
           </label>
           <button type="button" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move photo ${i + 1} earlier`} className={buttonClass}>
@@ -83,7 +83,7 @@ export const ProductImagesField: React.FC<ProductImagesFieldProps> = ({ images, 
             placeholder="Paste a photo link"
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-border text-sm"
+            className="flex-1 min-w-0 touch-target px-3 py-2 rounded-lg border border-border text-base"
           />
           <button
             type="button"

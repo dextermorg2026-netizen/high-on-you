@@ -130,6 +130,7 @@ export const ProductUpdateSchema = ProductCreateSchema.partial();
 
 // Product List Query Schema (storefront + admin browsing)
 export const ProductListQuerySchema = z.object({
+  q: z.string().trim().max(80).optional(),
   category: z.string().trim().min(1).optional(),
   status: z.enum(["draft", "published", "sold", "hidden"]).optional(),
   type: z.enum(["ready", "made_to_order"]).optional(),

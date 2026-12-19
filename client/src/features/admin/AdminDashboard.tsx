@@ -45,7 +45,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-border overflow-x-auto overflow-y-hidden">
+      <div className="flex gap-2 border-b border-border overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         {([
           ["overview", "Overview"],
           ["orders", "Orders"],
@@ -56,8 +56,12 @@ export const AdminDashboard: React.FC = () => {
         ] as [Tab, string][]).map(([key, label]) => (
           <button
             key={key}
-            onClick={() => setTab(key)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+            onClick={(e) => {
+              setTab(key);
+              // On phones the tabs scroll sideways; keep the chosen one in view.
+              e.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
+            }}
+            className={`touch-target flex-shrink-0 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
               tab === key ? "border-pink-deep text-text" : "border-transparent text-muted hover:text-text"
             }`}
           >

@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
 import { useCategories, useProductPages, ProductsQueryParams } from "./api";
 import { ProductCard } from "../../components/ProductCard";
 
@@ -8,11 +10,31 @@ export const ShopPage: React.FC = () => {
 
   const [availability, setAvailability] = useState<"available" | "sold">("available");
 
+  // Kept in the address, so searches can be shared and survive the back button.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const [searchText, setSearchText] = useState(query);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => setSearchText(query), [query]);
+  const focusSearch = searchParams.has("search");
+  useEffect(() => {
+    if (!focusSearch) return;
+    searchRef.current?.focus();
+    setSearchParams(
+      (params) => {
+        params.delete("search");
+        return params;
+      },
+      { replace: true }
+    );
+  }, [focusSearch, setSearchParams]);
+
   const { data: categories } = useCategories();
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useProductPages({
     category,
     availability,
     sort,
+    q: query || undefined,
   });
   const products = data?.pages.flatMap((p) => p.items) ?? [];
 
@@ -23,11 +45,42 @@ export const ShopPage: React.FC = () => {
         <p className="text-muted text-sm">Browse ready-to-ship original canvas paintings and sketches.</p>
       </div>
 
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = searchText.trim();
+          setSearchParams(q ? { q } : {});
+        }}
+        className="flex gap-2 max-w-lg"
+      >
+        <input
+          ref={searchRef}
+          type="search"
+          aria-label="Search artworks"
+          placeholder="Search by name or medium"
+          value={searchText}
+          maxLength={80}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            if (e.target.value === "" && query) setSearchParams({}); // the clear button shows everything again
+          }}
+          className="touch-target flex-1 min-w-0 px-4 rounded-full border border-border bg-white text-base"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="touch-target inline-flex items-center justify-center rounded-full border border-border bg-white text-text hover:bg-surface"
+        >
+          <Search className="w-5 h-5" />
+        </button>
+      </form>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setCategory(undefined)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            className={`touch-target px-4 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               !category ? "bg-pink-deep text-white border-pink-deep" : "bg-white text-text border-border hover:bg-surface"
             }`}
           >
@@ -37,7 +90,7 @@ export const ShopPage: React.FC = () => {
             <button
               key={c.id}
               onClick={() => setCategory(c.slug)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              className={`touch-target px-4 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                 category === c.slug
                   ? "bg-pink-deep text-white border-pink-deep"
                   : "bg-white text-text border-border hover:bg-surface"
@@ -87,7 +140,9 @@ export const ShopPage: React.FC = () => {
 
       {!isLoading && !isError && products.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
-          {availability === "sold"
+          {query
+            ? `Nothing matches "${query}".`
+            : availability === "sold"
             ? "No sold artworks to show here yet."
             : category
               ? "Nothing available in this category right now."

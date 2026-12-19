@@ -23,6 +23,7 @@
 | TEST-017 | Server (Integration) | Admin order steps, cancel and refund list, admin-only access | Only valid steps allowed; stock returns once; customers get 403 | `npm test -w server` | PASSED (28/28 server tests, 2026-12-19) |
 | TEST-018 | Client (Manual) | Admin packs and ships an order at phone size | Customer sees shipped status and tracking | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 | TEST-019 | Client (Manual) | Request, quote, accept, advance paid by webhook, at phone size | Commission becomes advance paid and shows the amount | Headless Chrome, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). Photo upload and a completed payment were not tested. |
+| TEST-020 | Client (Manual) | Full UI pass: 16 flows, then layout, image and label checks on 16 screens at phone and desktop size | No broken flows or layouts | Headless Chrome against a copy of local data | PASSED except policy links, which have no pages yet (2026-12-19). Photo upload not tested. |
 
 ## Static Analysis & Quality Gate Checklist
 
