@@ -1,4 +1,4 @@
-# Server hosting for Render (Blueprint). The website is on Vercel (vercel.json). Secret values are typed into Render, never here.
+# Hosting setup for Render (Blueprint). Secret values are typed into Render, never here.
 services:
   - type: web
     name: vybs-studio-api
@@ -17,8 +17,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_ORIGIN
-        # The website address on Vercel, with no slash at the end.
-        sync: false
+        value: https://vybs-studio.onrender.com
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: FIREBASE_PROJECT_ID
@@ -37,3 +36,44 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+
+  - type: web
+    name: vybs-studio
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build -w shared && npm run build -w client
+    staticPublishPath: client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      # Keeps the unfinished site out of search results. Remove at launch.
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://vybs-studio-api.onrender.com/api/v1
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        value: vybs-studio.firebaseapp.com
+      - key: VITE_FIREBASE_PROJECT_ID
+        value: vybs-studio
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_RAZORPAY_KEY_ID
+        sync: false
+      - key: VITE_CLOUDINARY_CLOUD_NAME
+        value: dq3wai4az
