@@ -7,13 +7,23 @@ import { apiRouter } from "./routes";
 import { errorHandler } from "./middleware/errorHandler";
 import { releaseExpiredOrders } from "./services/orderService";
 import { getFirebaseAdmin } from "./lib/firebaseAdmin";
+import { missingProductionSettings } from "./lib/startupCheck";
 
 dotenv.config();
 
 // Attempt Firebase Admin initialization early
 getFirebaseAdmin();
 
+const missing = missingProductionSettings(process.env);
+if (missing.length > 0) {
+  console.error(`[Server] Not started. Missing settings: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
 const app = express();
+// Behind a host's proxy, the visitor's address comes from X-Forwarded-For. Trust only
+// the known number of proxies, or visitors could fake an address to dodge rate limits.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 0);
 const port = process.env.PORT || 8080;
 const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
@@ -21,11 +31,10 @@ const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 app.use(helmet());
 
 // 2. Strict CORS allowlist
-const allowedOrigins = [
-  clientOrigin,
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-];
+const allowedOrigins =
+  process.env.NODE_ENV === "production"
+    ? [clientOrigin]
+    : [clientOrigin, "http://localhost:5173", "http://127.0.0.1:5173"];
 
 app.use(
   cors({

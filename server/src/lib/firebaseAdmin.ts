@@ -16,7 +16,8 @@ export function getFirebaseAdmin(): typeof admin {
 
   if (projectId && clientEmail && rawPrivateKey && !projectId.includes("your-firebase")) {
     try {
-      const privateKey = rawPrivateKey.replace(/\\n/g, "\n");
+      // Hosting dashboards keep quotes that a .env file would strip.
+      const privateKey = rawPrivateKey.trim().replace(/^"|"$/g, "").replace(/\\n/g, "\n");
       admin.initializeApp({
         credential: admin.credential.cert({
           projectId,

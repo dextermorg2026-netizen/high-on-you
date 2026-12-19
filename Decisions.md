@@ -76,3 +76,10 @@
 - **Context:** Visitors met a sign-in wall before seeing the custom artwork form, and signing in took them away from their page.
 - **Decision:** Anyone can fill in the custom artwork form. Sign-in is asked for only to upload photos or send the request, in a dialog on the same page. Other private pages sign in in place. Launch with Google sign-in; phone codes come later because they usually need Firebase's paid plan.
 - **Consequences:** The photo step moved after the idea and details. There is no guest checkout, because quotes, balances and messages need a private account.
+
+## DEC-012: Host the Website and Server on Render
+- **Date:** 2026-12-19
+- **Status:** Proposed (awaiting the owner's choice of plan)
+- **Context:** The spec suggests Vercel or Cloudflare Pages for the website and Railway or Render for the server. Vercel's free plan is for non-commercial use.
+- **Decision:** Put both on Render using `render.yaml`, so there is one account. The server refuses to start live if its settings are missing, and live CORS allows only the website's address.
+- **Consequences:** The free server sleeps when idle, so it is for testing only; move it to an always-on plan before real orders. The website sends `noindex` until launch. `TRUST_PROXY_HOPS` must be checked after the first deploy.
