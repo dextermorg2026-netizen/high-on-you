@@ -107,7 +107,8 @@ export const ProductsManager: React.FC = () => {
             <input
               required
               type="number"
-              step="0.01"
+              min="1"
+              step="1"
               placeholder="Price (INR)"
               value={form.priceInr}
               onChange={(e) => setForm({ ...form, priceInr: e.target.value })}

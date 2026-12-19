@@ -43,7 +43,7 @@
 - **Node test runner:** Node v22.21.0 built-in test runner with `tsx` executes unit tests swiftly with zero external test framework bloat.
 - **Credentials:** Cloudinary, Resend, the Razorpay webhook secret and the client Firebase values are blank, so real uploads, email and sign-in cannot be tested yet.
 - **Local demo data:** "Sunset over Ghats" stores a category slug instead of an id, so the Canvas Paintings filter does not show it. Edit it in the admin page and pick the category to fix it.
-- **Price display:** `formatPaise` rounds to whole rupees (₹3,999.50 shows as ₹4,000). Fix before checkout so the shown and charged amounts match.
+- **Whole-rupee prices:** The owner only charges whole rupees, so the admin price field rejects paise. Amounts are still stored as integer paise, which Razorpay requires.
 
 ## 7. Exact Next Steps for Next Session
 1. Add image upload with format and size limits (needs Cloudinary credentials to test).
