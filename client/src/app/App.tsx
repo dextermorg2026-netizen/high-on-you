@@ -93,7 +93,7 @@ export const App: React.FC = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
               <div className="space-y-2">
                 <p className="font-display font-extrabold text-5xl sm:text-7xl tracking-tight">vybs.studio</p>
-                <p className="text-white/80">Made by hand in Bengaluru, India</p>
+                <p className="text-white/80">Made by hand in Hyderabad, India</p>
               </div>
               <div className="flex flex-wrap gap-x-6 font-semibold">
                 <a href="https://instagram.com/artsyvybhs" target="_blank" rel="noreferrer" className={footerLink}>

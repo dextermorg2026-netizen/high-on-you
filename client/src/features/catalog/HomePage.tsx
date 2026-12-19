@@ -39,7 +39,7 @@ export const HomePage: React.FC = () => {
               Art that fills the room with colour
             </h1>
             <p className="text-lg max-w-md">
-              Original paintings and custom artwork, made by hand by Vybhavi in Bengaluru.
+              Original paintings and custom artwork, made by hand by Vybhavi in Hyderabad.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/shop" className={`${buttonClass} bg-sun text-text`}>
