@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { ZodSchema, ZodError } from "zod";
+import { ZodSchema, ZodError, ZodType, ZodTypeDef } from "zod";
 
 export function validateBody<T>(schema: ZodSchema<T>) {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -25,7 +25,8 @@ export function validateBody<T>(schema: ZodSchema<T>) {
   };
 }
 
-export function validateQuery<T>(schema: ZodSchema<T>) {
+/** Query values arrive as strings, so a schema may convert them to other types. */
+export function validateQuery<T>(schema: ZodType<T, ZodTypeDef, unknown>) {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
       req.query = schema.parse(req.query) as unknown as Request["query"];

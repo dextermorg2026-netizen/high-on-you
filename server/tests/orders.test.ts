@@ -308,6 +308,41 @@ test("a paused store takes no orders", async () => {
   await assert.rejects(buy(alice, p.id), hasCode("STORE_PAUSED"));
 });
 
+test("admin moves an order through to delivery, in order only", async () => {
+  const { changeOrderStatus } = await import("../src/services/adminOrderService");
+  await settings.updateSettings({ codEnabled: true });
+  const order = await buy(alice, (await artwork()).id, 1, "cod");
+  await assert.rejects(changeOrderStatus(order.id, "delivered"), hasCode("INVALID_STATUS_CHANGE"));
+  await changeOrderStatus(order.id, "packed");
+  const tracking = { courier: "India Post", trackingId: "AB123" };
+  assert.deepEqual((await changeOrderStatus(order.id, "shipped", { tracking })).tracking, tracking);
+  await assert.rejects(changeOrderStatus(order.id, "cancelled"), hasCode("INVALID_STATUS_CHANGE"));
+  assert.equal((await changeOrderStatus(order.id, "delivered")).payment.status, "paid");
+});
+
+test("cancelling a paid order returns stock once and lists it for refund", async () => {
+  const { changeOrderStatus, listAllOrders } = await import("../src/services/adminOrderService");
+  const p = await artwork();
+  const order = await buy(alice, p.id);
+  await assert.rejects(changeOrderStatus(order.id, "packed"), hasCode("INVALID_STATUS_CHANGE"));
+  await orders.confirmPayment(order.id, paymentFor(order));
+  await changeOrderStatus(order.id, "cancelled");
+  await assert.rejects(changeOrderStatus(order.id, "cancelled"), hasCode("INVALID_STATUS_CHANGE"));
+  assert.deepEqual(await stockOf(p.id), [1, "published"]);
+
+  const needsRefund = async () => (await listAllOrders({ needsRefund: true })).items.map((o) => o.id);
+  assert.ok((await needsRefund()).includes(order.id));
+  assert.equal((await changeOrderStatus(order.id, "refunded")).payment.status, "refunded");
+  assert.ok(!(await needsRefund()).includes(order.id));
+});
+
+test("customers cannot use the admin order endpoints", async () => {
+  const headers = { Authorization: "Bearer mock-customer-token" };
+  assert.equal((await fetch(`${baseUrl}/admin/orders`, { headers })).status, 403);
+  const asAdmin = { Authorization: "Bearer mock-admin-token" };
+  assert.equal((await fetch(`${baseUrl}/admin/orders?needsRefund=true`, { headers: asAdmin })).status, 200);
+});
+
 test("confirmation email escapes customer text", async () => {
   const { orderConfirmationHtml } = await import("../src/services/orderEmails");
   const order = await buy(alice, (await artwork()).id);

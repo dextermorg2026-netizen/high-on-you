@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/apiClient";
-import { Product, Category, PaginatedResult } from "@art-store/shared";
+import { Order, OrderStatus, Product, Category, PaginatedResult } from "@art-store/shared";
 
 export function useAdminProducts() {
   return useQuery({
@@ -71,4 +71,47 @@ export function useDeleteCategory() {
       qc.invalidateQueries({ queryKey: ["categories"] });
     },
   });
+}
+
+/** "refund" lists cancelled orders whose payment has not been returned. */
+export type OrderFilter = OrderStatus | "all" | "refund";
+
+export function useAdminOrders(filter: OrderFilter) {
+  return useInfiniteQuery({
+    queryKey: ["admin", "orders", filter],
+    queryFn: ({ pageParam }) =>
+      api.get<PaginatedResult<Order>>("/admin/orders", {
+        status: filter === "all" || filter === "refund" ? undefined : filter,
+        needsRefund: filter === "refund" ? "true" : undefined,
+        cursor: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: 0, // new orders should show whenever the page is opened
+  });
+}
+
+function useOrderChange<T>(mutationFn: (input: T) => Promise<Order>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      // Cancelling puts artworks back on sale.
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["product"] });
+    },
+  });
+}
+
+export function useChangeOrderStatus() {
+  return useOrderChange(({ id, ...body }: { id: string; status: OrderStatus; note?: string }) =>
+    api.patch<Order>(`/admin/orders/${id}/status`, body)
+  );
+}
+
+export function useShipOrder() {
+  return useOrderChange(({ id, ...body }: { id: string; courier: string; trackingId: string; url?: string }) =>
+    api.post<Order>(`/admin/orders/${id}/ship`, body)
+  );
 }

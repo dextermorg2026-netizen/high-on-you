@@ -9,7 +9,7 @@ import { getSettings } from "./settingsService";
 import { getProfile } from "./userService";
 import { sendOrderConfirmation } from "./orderEmails";
 
-const ORDERS = "orders";
+export const ORDERS = "orders";
 const PRODUCTS = "products";
 const COUNTERS = "counters";
 
@@ -48,8 +48,12 @@ function takeStock(tx: Transaction, order: Order, products: Map<string, Product>
   }
 }
 
+export function loadOrderProducts(tx: Transaction, order: Order): Promise<Map<string, Product>> {
+  return loadProducts((id) => tx.get<Product>(PRODUCTS, id), order.items);
+}
+
 /** Puts stock back. Artworks the admin has hidden or deleted meanwhile stay that way. */
-function returnStock(tx: Transaction, order: Order, products: Map<string, Product>, now: string): void {
+export function returnStock(tx: Transaction, order: Order, products: Map<string, Product>, now: string): void {
   for (const { productId, qty } of order.items) {
     const product = products.get(productId);
     if (!product) continue;
@@ -62,7 +66,7 @@ function returnStock(tx: Transaction, order: Order, products: Map<string, Produc
   }
 }
 
-function withStatus(order: Order, status: Order["status"], at: string, note?: string): Order {
+export function withStatus(order: Order, status: Order["status"], at: string, note?: string): Order {
   return {
     ...order,
     status,
@@ -141,7 +145,7 @@ async function cancelPendingOrder(id: string, note: string): Promise<Order> {
     const doc = await tx.get<Order>(ORDERS, id);
     if (!doc) throw httpError(404, "ORDER_NOT_FOUND", "Order not found.");
     if (doc.data.status !== "pending_payment") return doc.data;
-    const products = await loadProducts((pid) => tx.get<Product>(PRODUCTS, pid), doc.data.items);
+    const products = await loadOrderProducts(tx, doc.data);
     const at = new Date().toISOString();
     returnStock(tx, doc.data, products, at);
     const cancelled = withStatus(doc.data, "cancelled", at, note);
@@ -178,7 +182,7 @@ export async function confirmPayment(orderId: string, payment: CapturedPayment):
     }
 
     // The money arrived after the reservation ended. Take the stock again if it is still there.
-    const products = await loadProducts((pid) => tx.get<Product>(PRODUCTS, pid), current.items);
+    const products = await loadOrderProducts(tx, current);
     const inStock = current.items.every((i) => {
       const p = products.get(i.productId);
       return p?.status === "published" && p.stock >= i.qty;

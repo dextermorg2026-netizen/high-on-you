@@ -157,6 +157,17 @@ export const UploadSignRequestSchema = z.object({
 });
 
 // Admin Order Management Schemas
+export const AdminOrderListQuerySchema = z.object({
+  status: z
+    .enum(["pending_payment", "confirmed", "packed", "shipped", "delivered", "cancelled", "refunded"])
+    .optional(),
+  needsRefund: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+  cursor: z.string().optional(),
+});
+
 export const AdminOrderStatusUpdateSchema = z.object({
   status: z.enum([
     "pending_payment",
@@ -173,7 +184,8 @@ export const AdminOrderStatusUpdateSchema = z.object({
 export const AdminOrderTrackingSchema = z.object({
   courier: z.string().trim().min(2).max(60),
   trackingId: z.string().trim().min(2).max(80),
-  url: z.string().url().optional(),
+  // https only: this is shown to customers as a link.
+  url: z.string().url().startsWith("https://", "Use a link starting with https://").optional(),
 });
 
 export const AdminRefundRequestSchema = z.object({

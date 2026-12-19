@@ -3,9 +3,10 @@ import { Shield, Sparkles, ShoppingBag, Package, Lock } from "lucide-react";
 import { useAuthStore } from "../../lib/auth";
 import { ProductsManager } from "./ProductsManager";
 import { CategoriesManager } from "./CategoriesManager";
-import { useAdminProducts } from "./api";
+import { OrdersManager } from "./OrdersManager";
+import { useAdminOrders, useAdminProducts } from "./api";
 
-type Tab = "overview" | "artworks" | "categories";
+type Tab = "overview" | "orders" | "artworks" | "categories";
 
 export const AdminDashboard: React.FC = () => {
   const { user, signInDevAdmin } = useAuthStore();
@@ -41,9 +42,10 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-border overflow-x-auto">
+      <div className="flex gap-2 border-b border-border overflow-x-auto overflow-y-hidden">
         {([
           ["overview", "Overview"],
+          ["orders", "Orders"],
           ["artworks", "Artworks"],
           ["categories", "Categories"],
         ] as [Tab, string][]).map(([key, label]) => (
@@ -60,6 +62,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {tab === "overview" && <OverviewTab />}
+      {tab === "orders" && <OrdersManager />}
       {tab === "artworks" && <ProductsManager />}
       {tab === "categories" && <CategoriesManager />}
     </div>
@@ -68,6 +71,10 @@ export const AdminDashboard: React.FC = () => {
 
 const OverviewTab: React.FC = () => {
   const { data: products } = useAdminProducts();
+  const { data: toPack } = useAdminOrders("confirmed");
+  const { data: refunds } = useAdminOrders("refund");
+  const firstPage = toPack?.pages[0];
+  const refundCount = refunds?.pages[0]?.items.length ?? 0;
   const activeCount = products?.items.filter((p) => p.status === "published").length ?? 0;
 
   return (
@@ -83,11 +90,15 @@ const OverviewTab: React.FC = () => {
 
       <div className="p-5 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted">New Orders</span>
+          <span className="text-xs font-medium text-muted">Orders to Pack</span>
           <ShoppingBag className="w-4 h-4 text-blue-deep" />
         </div>
-        <p className="text-2xl font-serif text-text mt-2 font-semibold">—</p>
-        <p className="text-[11px] text-muted mt-1">Wired up in the checkout phase</p>
+        <p className="text-2xl font-serif text-text mt-2 font-semibold">
+          {firstPage ? `${firstPage.items.length}${firstPage.nextCursor ? "+" : ""}` : "—"}
+        </p>
+        {refundCount > 0 && (
+          <p className="text-xs text-danger mt-1">Refunds needed: {refundCount}. See Orders.</p>
+        )}
       </div>
 
       <div className="p-5 rounded-2xl bg-surface border border-border">

@@ -20,6 +20,8 @@
 | TEST-014 | Server (Integration) | Availability filter; zero stock becomes sold | Available and sold are separate; drafts stay private | `npm test -w server` | PASSED (7/7 tests, 2026-12-19) |
 | TEST-015 | Client (Manual) | Availability filter and image zoom at phone size | Filter switches lists; zoom, next, arrow keys, Escape and Close work | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 | TEST-016 | Client (Manual) | Load more, cart, address, checkout, Razorpay window, order confirmed by webhook | Order is confirmed and stock drops | Headless Chrome with the production build, real Razorpay test keys, simulated signed webhook | PASSED (2026-12-19). A completed payment was not tested. |
+| TEST-017 | Server (Integration) | Admin order steps, cancel and refund list, admin-only access | Only valid steps allowed; stock returns once; customers get 403 | `npm test -w server` | PASSED (28/28 server tests, 2026-12-19) |
+| TEST-018 | Client (Manual) | Admin packs and ships an order at phone size | Customer sees shipped status and tracking | Headless Chrome against a copy of local data | PASSED (2026-12-19) |
 
 ## Static Analysis & Quality Gate Checklist
 

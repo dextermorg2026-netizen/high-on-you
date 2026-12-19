@@ -45,8 +45,8 @@ export const OrderPage: React.FC = () => {
 
           {order.status === "cancelled" && order.payment.status === "paid" && (
             <p className="p-4 rounded-2xl border border-border bg-surface text-sm text-text">
-              Your payment arrived after this artwork was sold, so the order could not go ahead. Your money is due
-              back to you. Please contact us if you have not heard from us.
+              This order was cancelled after you paid, so your money is due back to you. Please contact us if you
+              have not heard from us.
             </p>
           )}
 

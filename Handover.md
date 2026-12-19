@@ -36,9 +36,11 @@
   - Server: saved addresses (`/me`), server-side totals, orders with stock reservation, Razorpay payment, signature check, webhook, 30-minute expiry, confirmation email (logged only until Resend is set up).
   - Client: cart quantities and removal, checkout, My Orders, order page with retry and cancel, "load more" in the shop.
 
+- **Admin orders (part of FEAT-05) - Built:** list by status, pack, ship with tracking, deliver, cancel, and a "Refund needed" list. Refunds are made in the Razorpay dashboard, then marked as refunded here.
+
 ## 5. Pending Work
 - **Rest of Phase 2:** image upload in the admin form (it takes a pasted URL today).
-- **Admin order screens (FEAT-05):** orders can be placed, but Vybhavi cannot see or ship them in the dashboard yet. Orders paid after their artwork sold are only logged as `REFUND NEEDED`; they must be listed there.
+- **Rest of FEAT-05:** settings screen (shipping fee, COD, pause store), revenue stats, packing slips, emails when an order ships.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
 - **Cloudinary:** signed uploads do not yet restrict file format or size, which the spec requires.
@@ -55,5 +57,4 @@
 
 ## 7. Exact Next Steps for Next Session
 1. Add image upload with format and size limits (needs Cloudinary credentials to test).
-2. Build the admin order screens, including refunds needed.
-3. Start FEAT-04 (commissions).
+2. Start FEAT-04 (commissions).
