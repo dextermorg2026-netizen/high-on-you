@@ -29,9 +29,9 @@ const address = {
   name: "Test Buyer",
   phone: "9876543210",
   line1: "12 Test Street",
-  city: "Bengaluru",
-  state: "Karnataka",
-  pincode: "560001",
+  city: "Hyderabad",
+  state: "Telangana",
+  pincode: "500034",
   isDefault: true,
 };
 
@@ -351,4 +351,27 @@ test("confirmation email escapes customer text", async () => {
     shippingAddress: { ...order.shippingAddress, name: "<script>x</script>" },
   });
   assert.ok(!html.includes("<script>"));
+});
+
+test("orders outside Hyderabad are refused, even to an address saved earlier", async () => {
+  const { addAddress } = await import("../src/services/userService");
+  const carol = { uid: "carol", name: "Carol", email: "carol@example.com" };
+  const saved = await addAddress(carol, { ...address, city: "Bengaluru", state: "Karnataka", pincode: "560001" });
+  const p = await artwork();
+  await assert.rejects(
+    orders.createOrder(carol, {
+      items: [{ productId: p.id, qty: 1 }],
+      addressId: saved.addresses[0].id,
+      paymentMethod: "razorpay",
+    }),
+    hasCode("OUTSIDE_DELIVERY_AREA")
+  );
+  assert.deepEqual(await stockOf(p.id), [1, "published"]);
+
+  const res = await fetch(`${baseUrl}/me/addresses`, {
+    method: "POST",
+    headers: { Authorization: "Bearer mock-customer-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ ...address, pincode: "560001" }),
+  });
+  assert.equal(res.status, 400);
 });

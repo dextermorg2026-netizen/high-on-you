@@ -52,9 +52,9 @@ before(async () => {
     name: "Alice",
     phone: "9876543210",
     line1: "12 Test Street",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560001",
+    city: "Hyderabad",
+    state: "Telangana",
+    pincode: "500034",
     isDefault: true,
   });
   addressId = profile.addresses[0].id;

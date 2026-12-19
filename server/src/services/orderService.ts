@@ -1,5 +1,14 @@
 import crypto from "crypto";
-import { CheckoutQuote, CustomRequest, Order, PaymentMethod, Product } from "@art-store/shared";
+import {
+  Address,
+  CheckoutQuote,
+  CustomRequest,
+  DELIVERY_AREA_MESSAGE,
+  deliversTo,
+  Order,
+  PaymentMethod,
+  Product,
+} from "@art-store/shared";
 import { Doc, getDb, Transaction } from "../lib/db";
 import { httpError } from "../lib/httpError";
 import { CapturedPayment, paymentGateway } from "../lib/razorpay";
@@ -90,6 +99,12 @@ export function withStatus(order: Order, status: Order["status"], at: string, no
   };
 }
 
+/** Addresses saved before the delivery area changed are still checked here. */
+export function assertDeliverable(address: Address | undefined): asserts address is Address {
+  if (!address) throw httpError(400, "ADDRESS_NOT_FOUND", "Please choose a delivery address.");
+  if (!deliversTo(address.pincode)) throw httpError(400, "OUTSIDE_DELIVERY_AREA", DELIVERY_AREA_MESSAGE);
+}
+
 export async function createOrder(
   user: AuthenticatedUser,
   input: { items: CartLine[]; addressId: string; paymentMethod: PaymentMethod }
@@ -98,7 +113,7 @@ export async function createOrder(
   const settings = await getSettings();
   const profile = await getProfile(user);
   const address = profile.addresses.find((a) => a.id === input.addressId);
-  if (!address) throw httpError(400, "ADDRESS_NOT_FOUND", "Please choose a delivery address.");
+  assertDeliverable(address);
 
   await releaseExpiredOrders();
 

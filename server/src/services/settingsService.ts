@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   codEnabled: false,
   codFee: 0,
   commissionAdvancePercentDefault: 50,
-  announcementBar: "✨ Free standard shipping across India on orders above ₹1,999",
+  announcementBar: "✨ Free delivery in Hyderabad on orders above ₹1,999",
   whatsappNumber: undefined,
   instagramLinks: ["https://instagram.com/artsyvybhs", "https://instagram.com/viby.art"],
   sizePresets: [

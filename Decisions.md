@@ -83,3 +83,10 @@
 - **Context:** The spec suggests Vercel or Cloudflare Pages for the website and Railway or Render for the server. Vercel's free plan is for non-commercial use.
 - **Decision:** Put both on Render using `render.yaml`, so there is one account. The server refuses to start live if its settings are missing, and live CORS allows only the website's address.
 - **Consequences:** The free server sleeps when idle, so it is for testing only; move it to an always-on plan before real orders. The website sends `noindex` until launch. `TRUST_PROXY_HOPS` must be checked after the first deploy.
+
+## DEC-013: Deliver in Hyderabad Only for Now
+- **Date:** 2026-12-19
+- **Status:** Accepted (requested by the owner)
+- **Context:** The spec assumes delivery across India. The owner currently sells only in Hyderabad, with delivery in about 3 to 4 days and no change-of-mind returns.
+- **Decision:** `deliversTo` in `shared/src/deliveryArea.ts` accepts PIN codes starting with 500. It is checked when an address is saved, when an order is placed and when a quote is accepted.
+- **Consequences:** Outskirts with 501 and 502 codes are refused. To widen the area, change that one function and the wording on the delivery page. The rules for damaged artworks, cancelling and refunds on the delivery page are proposed wording the owner still has to confirm.

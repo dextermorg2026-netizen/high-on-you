@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
-import { AddressCreateSchema } from "@art-store/shared";
+import { AddressCreateSchema, DELIVERY_AREA_MESSAGE } from "@art-store/shared";
 import { AddressFields, useAddAddress, useProfile, useRemoveAddress } from "../orders/api";
 
 const FIELDS: Array<{
@@ -29,7 +29,7 @@ const AddressForm: React.FC<{ onSaved: (id: string) => void; onCancel?: () => vo
     formState: { errors },
   } = useForm<AddressFields>({
     resolver: zodResolver(AddressCreateSchema),
-    defaultValues: { name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", isDefault: false },
+    defaultValues: { name: "", phone: "", line1: "", line2: "", city: "Hyderabad", state: "Telangana", pincode: "", isDefault: false },
   });
 
   const submit = handleSubmit((values) =>
@@ -40,6 +40,7 @@ const AddressForm: React.FC<{ onSaved: (id: string) => void; onCancel?: () => vo
 
   return (
     <form onSubmit={submit} noValidate className="p-4 rounded-2xl border border-border bg-white space-y-3">
+      <p className="text-sm text-muted">{DELIVERY_AREA_MESSAGE}</p>
       <div className="grid sm:grid-cols-2 gap-3">
         {FIELDS.map(({ name, label, autoComplete, inputMode, wide }) => (
           <label key={name} className={`block text-sm text-text ${wide ? "sm:col-span-2" : ""}`}>

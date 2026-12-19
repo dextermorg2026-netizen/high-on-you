@@ -108,7 +108,7 @@ export const ProductPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3 text-sm text-muted">
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-blue-deep" /> Delivery across India
+              <Truck className="w-4 h-4 text-blue-deep" /> Hyderabad delivery, 3 to 4 days
             </div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-pink-deep" /> Secure UPI &amp; card payments

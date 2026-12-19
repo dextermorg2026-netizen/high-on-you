@@ -17,6 +17,11 @@ const OrdersPage = lazy(() => import("../features/orders/OrdersPage").then((m) =
 const OrderPage = lazy(() => import("../features/orders/OrderPage").then((m) => ({ default: m.OrderPage })));
 const AccountPage = lazy(() => import("../features/auth/AccountPage").then((m) => ({ default: m.AccountPage })));
 const AdminDashboard = lazy(() => import("../features/admin/AdminDashboard").then((m) => ({ default: m.AdminDashboard })));
+const AboutPage = lazy(() => import("../features/info/InfoPages").then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import("../features/info/InfoPages").then((m) => ({ default: m.ContactPage })));
+const DeliveryReturnsPage = lazy(() => import("../features/info/InfoPages").then((m) => ({ default: m.DeliveryReturnsPage })));
+const PrivacyPage = lazy(() => import("../features/info/InfoPages").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("../features/info/InfoPages").then((m) => ({ default: m.TermsPage })));
 
 const TITLES: Array<[string, string]> = [
   ["/shop", "Shop"],
@@ -26,6 +31,11 @@ const TITLES: Array<[string, string]> = [
   ["/checkout", "Checkout"],
   ["/orders", "My orders"],
   ["/account", "Account"],
+  ["/about", "About"],
+  ["/contact", "Contact"],
+  ["/delivery-returns", "Delivery & Returns"],
+  ["/privacy", "Privacy Policy"],
+  ["/terms", "Terms of Service"],
   ["/admin", "Dashboard"],
 ];
 
@@ -67,6 +77,11 @@ const Pages: React.FC = () => {
           <Route path="/orders/:id" element={<OrderPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/admin/*" element={<AdminDashboard />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/delivery-returns" element={<DeliveryReturnsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
@@ -112,12 +127,21 @@ export const App: React.FC = () => {
                 <a href="https://instagram.com/viby.art" target="_blank" rel="noreferrer" className={footerLink}>
                   @viby.art
                 </a>
-                <a href="#privacy" className={footerLink}>
+                <Link to="/about" className={footerLink}>
+                  About
+                </Link>
+                <Link to="/contact" className={footerLink}>
+                  Contact
+                </Link>
+                <Link to="/delivery-returns" className={footerLink}>
+                  Delivery & Returns
+                </Link>
+                <Link to="/privacy" className={footerLink}>
                   Privacy Policy
-                </a>
-                <a href="#terms" className={footerLink}>
+                </Link>
+                <Link to="/terms" className={footerLink}>
                   Terms of Service
-                </a>
+                </Link>
               </div>
               <p className="text-sm text-white/80">© {new Date().getFullYear()} vybs.studio. All rights reserved.</p>
             </div>

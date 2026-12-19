@@ -15,7 +15,7 @@ import { getDb, Transaction, WhereClause } from "../lib/db";
 import { httpError } from "../lib/httpError";
 import { AuthenticatedUser } from "../middleware/auth";
 import { notifyArtist, notifyCustomer } from "./commissionEmails";
-import { COMMISSIONS, nextNumber, ORDERS, reservationEnd, startPayment, withStatus } from "./orderService";
+import { assertDeliverable, COMMISSIONS, nextNumber, ORDERS, reservationEnd, startPayment, withStatus } from "./orderService";
 import { getSettings } from "./settingsService";
 import { getProfile } from "./userService";
 
@@ -209,7 +209,7 @@ async function openPayment(
 
 export async function acceptQuote(user: AuthenticatedUser, id: string, addressId: string): Promise<Order> {
   const address = (await getProfile(user)).addresses.find((a) => a.id === addressId);
-  if (!address) throw httpError(400, "ADDRESS_NOT_FOUND", "Please choose a delivery address.");
+  assertDeliverable(address);
   return openPayment(user, id, "advance", address);
 }
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DELIVERY_AREA_MESSAGE, deliversTo } from "../deliveryArea";
 
 // Phone number: standard 10 digit Indian mobile number (optionally with +91)
 export const IndianPhoneSchema = z
@@ -25,7 +26,9 @@ export const AddressSchema = z.object({
   isDefault: z.boolean().default(false),
 });
 
-export const AddressCreateSchema = AddressSchema.omit({ id: true });
+export const AddressCreateSchema = AddressSchema.omit({ id: true }).extend({
+  pincode: IndianPincodeSchema.refine(deliversTo, DELIVERY_AREA_MESSAGE),
+});
 export const AddressUpdateSchema = AddressCreateSchema.partial();
 
 export const ProfileUpdateSchema = z.object({

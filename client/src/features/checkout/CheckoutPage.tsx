@@ -141,6 +141,17 @@ export const CheckoutPage: React.FC = () => {
           >
             {busy ? "Please wait..." : method === "cod" ? "Place order" : "Pay now"}
           </button>
+          <p className="text-xs text-muted text-center">
+            By ordering you agree to our{" "}
+            <Link to="/terms" className="underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link to="/delivery-returns" className="underline">
+              Delivery & Returns
+            </Link>
+            .
+          </p>
           {!addressId && <p className="text-xs text-muted text-center">Add a delivery address to continue.</p>}
         </aside>
       </div>

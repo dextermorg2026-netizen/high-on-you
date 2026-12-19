@@ -95,7 +95,7 @@ export const CommissionPage: React.FC = () => {
     <>
       <PageBand
         title="Request a Custom Commission"
-        text="Tell Vybhavi what you have in mind. She will reply with a price."
+        text="Tell Vybhavi what you have in mind. She will reply with a price. Delivery is in Hyderabad only for now."
         tone="sun"
       />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
