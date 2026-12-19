@@ -50,7 +50,7 @@
 - **Policy pages:** Privacy, Terms, Shipping and Returns, About and Contact need content from the owner. Razorpay requires them.
 - **Admin artwork list:** shows the newest 60 only.
 - **Before deploying:** set Express `trust proxy` for the chosen host. Without it, all customers behind the host's proxy share one rate limit.
-- **Deploy:** `render.yaml` is ready but nothing is deployed. After the first deploy: add the site address to Firebase authorised domains, check `TRUST_PROXY_HOPS`, set the Razorpay webhook. At launch: always-on plan and remove `noindex`.
+- **Deploy:** `vercel.json` (website) and `render.yaml` (server) are ready but nothing is deployed. After the first deploy: add the site address to Firebase authorised domains, check `TRUST_PROXY_HOPS`, set the Razorpay webhook. At launch: always-on plan and remove `noindex`.
 - **Firestore:** live in asia-south1. The deny-all rules are published and outside reads return 403. The indexes were added in the console, not with the Firebase CLI.
 - **Not yet tested for real:** a completed Razorpay payment, its webhook, and sending email. The webhook was tested with simulated signed events.
 
