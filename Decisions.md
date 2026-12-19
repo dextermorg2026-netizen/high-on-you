@@ -88,5 +88,5 @@
 - **Date:** 2026-12-19
 - **Status:** Accepted (requested by the owner)
 - **Context:** The spec assumes delivery across India. The owner currently sells only in Hyderabad, with delivery in about 3 to 4 days and no change-of-mind returns.
-- **Decision:** `deliversTo` in `shared/src/deliveryArea.ts` accepts PIN codes starting with 500. It is checked when an address is saved, when an order is placed and when a quote is accepted.
-- **Consequences:** Outskirts with 501 and 502 codes are refused. To widen the area, change that one function and the wording on the delivery page. The rules for damaged artworks, cancelling and refunds on the delivery page are proposed wording the owner still has to confirm.
+- **Decision:** `deliversTo` in `shared/src/deliveryArea.ts` accepts PIN codes starting with 500, 501 or 502 (the owner added the outer areas the same day). It is checked when an address is saved, when an order is placed and when a quote is accepted.
+- **Consequences:** The 501 and 502 codes also cover towns well outside the city. To change the area, change that one function and the wording on the delivery page. The rules for damaged artworks, cancelling and refunds on the delivery page were proposed by the assistant and accepted by the owner on 2026-12-19.

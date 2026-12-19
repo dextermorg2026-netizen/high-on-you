@@ -48,7 +48,7 @@ export const DeliveryReturnsPage: React.FC = () => (
     <Section title="Delivery">
       <List
         items={[
-          "We deliver in Hyderabad only for now, to PIN codes starting with 500.",
+          "We deliver in and around Hyderabad only for now, to PIN codes starting with 500, 501 or 502.",
           "Ready artworks usually arrive in 3 to 4 days. Busy periods can take a little longer.",
           "Custom artworks are painted first. Your price quote tells you about how many days that takes, and delivery follows.",
           "Any delivery fee is shown at checkout before you pay. Custom artwork prices include delivery.",
