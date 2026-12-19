@@ -1,0 +1,84 @@
+import React, { useState } from "react";
+import { useCategories, useProducts, ProductsQueryParams } from "./api";
+import { ProductCard } from "../../components/ProductCard";
+
+export const ShopPage: React.FC = () => {
+  const [category, setCategory] = useState<string | undefined>(undefined);
+  const [sort, setSort] = useState<ProductsQueryParams["sort"]>("newest");
+
+  const { data: categories } = useCategories();
+  const { data, isLoading, isError } = useProducts({ category, sort });
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-3xl font-serif text-text">Shop Artworks</h1>
+        <p className="text-muted text-sm">Browse ready-to-ship original canvas paintings and sketches.</p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setCategory(undefined)}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              !category ? "bg-pink-deep text-white border-pink-deep" : "bg-white text-text border-border hover:bg-surface"
+            }`}
+          >
+            All
+          </button>
+          {categories?.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCategory(c.slug)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                category === c.slug
+                  ? "bg-pink-deep text-white border-pink-deep"
+                  : "bg-white text-text border-border hover:bg-surface"
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as ProductsQueryParams["sort"])}
+          className="touch-target text-xs font-medium border border-border rounded-full px-3 py-1.5 bg-white text-text"
+        >
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      {isLoading && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="aspect-[4/5] rounded-2xl bg-surface animate-pulse" />
+          ))}
+        </div>
+      )}
+
+      {isError && (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
+          Could not load artworks right now. Please try again shortly.
+        </div>
+      )}
+
+      {!isLoading && !isError && data?.items.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center text-muted text-sm">
+          No artworks published yet. Check back soon!
+        </div>
+      )}
+
+      {!isLoading && data && data.items.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {data.items.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

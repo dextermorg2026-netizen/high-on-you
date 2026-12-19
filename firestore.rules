@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // SECURITY REQUIREMENT (Section 10):
+    // Deny all client reads and writes.
+    // Client never accesses Firestore directly.
+    // All operations are executed exclusively through the Express backend via Firebase Admin SDK.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

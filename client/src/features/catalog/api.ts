@@ -1,0 +1,34 @@
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../../lib/apiClient";
+import { Product, Category, PaginatedResult } from "@art-store/shared";
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: () => api.get<Category[]>("/categories"),
+  });
+}
+
+export interface ProductsQueryParams {
+  category?: string;
+  sort?: "newest" | "price_asc" | "price_desc";
+}
+
+export function useProducts(params: ProductsQueryParams = {}) {
+  return useQuery({
+    queryKey: ["products", params],
+    queryFn: () =>
+      api.get<PaginatedResult<Product>>("/products", {
+        category: params.category,
+        sort: params.sort,
+      }),
+  });
+}
+
+export function useProduct(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["product", slug],
+    queryFn: () => api.get<Product>(`/products/${slug}`),
+    enabled: Boolean(slug),
+  });
+}

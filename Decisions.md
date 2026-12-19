@@ -1,0 +1,43 @@
+# Architectural & Technical Decisions Log
+
+## DEC-001: Monorepo Architecture with Shared Package
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** The application needs a React client (storefront + admin) and an Express backend, both sharing TypeScript interfaces and Zod validation rules.
+- **Decision:** Use an npm/pnpm workspaces monorepo containing `client/`, `server/`, and `shared/` directories.
+- **Consequences:** Single source of truth for DTOs, entity models, and validation schemas. Both client and server stay in sync without redundant typing.
+
+## DEC-002: Strict Server Authority & Locked-Down Firestore Rules
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Allowing client-side reads/writes to Firestore exposes price manipulation, stock tampering, and role escalation risks.
+- **Decision:** Lock Firestore completely to client access (`allow read, write: if false;`). All database access must be brokered through Express using the Firebase Admin SDK.
+- **Consequences:** All transactions, calculations, and access control happen server-side under full audit and security guarantees.
+
+## DEC-003: Monetary Calculations in Integer Paise
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Floating point arithmetic in JavaScript causes precision errors (e.g. `0.1 + 0.2 !== 0.3`). Razorpay accepts amounts in paise (smallest currency unit for INR).
+- **Decision:** Store and compute all financial figures (subtotals, discounts, shipping, total, advance) as whole integers representing paise (1 INR = 100 paise). Conversion to INR string only occurs at the UI display layer.
+- **Consequences:** Zero rounding discrepancies between order calculation and Razorpay payment capture.
+
+## DEC-004: Stock Reservation inside Firestore Transactions
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Original paintings are unique 1-of-1 items. Simultaneous checkout attempts by two buyers could result in double-selling.
+- **Decision:** Perform inventory reservation inside a Firestore transaction during the order creation endpoint (`POST /orders`). If stock is 0, the transaction aborts with a 409 Conflict. A 30-minute expiration releases uncompleted reservations.
+- **Consequences:** Guarantees atomicity and eliminates race conditions.
+
+## DEC-005: Idempotent Razorpay Webhook as Payment Source of Truth
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Mobile users frequently close browser tabs immediately upon completing UPI payments, before redirect callbacks fire.
+- **Decision:** Treat Razorpay `payment.captured` webhooks as the definitive source of truth. Log processed event IDs in Firestore to ensure idempotent execution. Frontend verification (`/payments/verify`) acts as an immediate UX fallback.
+- **Consequences:** Orders are reliably fulfilled even if the customer's browser disconnects or closes immediately after payment.
+
+## DEC-006: Direct-to-Cloudinary Uploads with Ephemeral Server Signatures
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Mobile reference photo uploads (up to 5 images, up to 10MB each) should not overload the Express backend server with large multipart payloads.
+- **Decision:** The server exposes `POST /api/v1/uploads/sign` which generates a time-limited HMAC signature with restricted folder, size, and MIME type rules. The client uploads directly to Cloudinary using this signature.
+- **Consequences:** Keeps backend memory and bandwidth usage minimal while maintaining strict upload parameters and keeping API secrets hidden.

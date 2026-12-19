@@ -1,0 +1,30 @@
+# Verification & Test Checklist
+
+## Automated Tests Checklist
+
+| Test ID | Module | Scenario | Expected Result | Command | Status |
+|---|---|---|---|---|---|
+| TEST-001 | Server (Unit) | Server calculates product prices and shipping | Recomputes subtotal in paise, applies flat fee or free-shipping threshold correctly | `npm test -- server/tests/quote.test.ts` | Not Run |
+| TEST-002 | Server (Unit) | Concurrency: Two orders attempt to reserve same 1-of-1 artwork | 1st transaction succeeds, 2nd transaction aborts with 409 Conflict | `npm test -- server/tests/stock.test.ts` | Not Run |
+| TEST-003 | Server (Unit) | Razorpay signature verification | Valid HMAC SHA256 passes; tampered payload rejects with 400 | `npm test -- server/tests/payment.test.ts` | Not Run |
+| TEST-004 | Server (Unit) | Razorpay webhook idempotency | Duplicate event IDs are acknowledged (200 OK) without double processing | `npm test -- server/tests/webhook.test.ts` | Not Run |
+| TEST-005 | Server (Unit) | Commission state machine transitions | Valid transitions (e.g. `submitted` -> `quoted` -> `accepted`) pass; invalid transitions reject | `npm test -- server/tests/commission.test.ts` | Scheduled Phase 4 |
+| TEST-006 | Client (Unit) | Zustand cart store: add, remove, persist | Updates items array, persists to `localStorage`, calculates client-side count | `npm test -w client` | PASSED (7/7 tests) |
+| TEST-007 | Client (Unit) | Custom commission stepper form | Enforces validation at each step before allowing progression | `npm test -- client/src/features/commissions` | Scheduled Phase 4 |
+| TEST-008 | Client (E2E) | Browse -> Add to Cart -> Checkout (Razorpay Test Mode) | Order placed and verified in database | `npx playwright test e2e/checkout.spec.ts` | Scheduled Phase 3 |
+| TEST-009 | Client (E2E) | Submit Commission -> Admin Quote -> Customer Accept | Status advances to `advance_paid` | `npx playwright test e2e/commission.spec.ts` | Scheduled Phase 4 |
+| TEST-010 | Shared (Unit) | Domain Zod schemas & integer paise rules | Validates phone, pincode, address, quotes, and enforces integer paise prices | `npm test -w shared` | PASSED (10/10 tests) |
+| TEST-011 | Server (Integration) | Public catalog hides drafts, category filter, admin auth required | Only published artworks are public; slug and id filters work; no token gives 401 | `npm test -w server` | PASSED (5/5 tests, 2026-12-19) |
+
+## Static Analysis & Quality Gate Checklist
+
+| Check | Target | Command | Result / Evidence |
+|---|---|---|---|
+| TypeScript Typecheck | Shared module | `npm run typecheck -w shared` | PASSED (tsc --noEmit: 0 errors) |
+| TypeScript Typecheck | Server API | `npm run typecheck -w server` | PASSED (tsc --noEmit: 0 errors) |
+| TypeScript Typecheck | Client SPA | `npm run typecheck -w client` | PASSED (tsc --noEmit: 0 errors) |
+| API Health Endpoint | Server API | `curl http://localhost:8080/api/v1/health` | PASSED (200 OK, service: art-store-api) |
+| API Security Headers | Server API | `curl -i http://localhost:8080/api/v1/unknown` | PASSED (Helmet CSP, HSTS, RateLimit headers) |
+| Production Build | Server API | `npm run build -w server` | PASSED (dist/index.js generated) |
+| Production Build | Client SPA | `npm run build -w client` | PASSED (1569 modules, bundle 225 kB / 70 kB gzip) |
+| Visual UI Verification | Client SPA | Browser subagent visual audit | PASSED (Home, Shop, Commissions, Cart, Admin verified) |

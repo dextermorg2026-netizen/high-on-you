@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #FAF7F8;
+  --text: #1F1F24;
+  --muted: #6B6B76;
+  --border: #ECE7EA;
+  --pink: #F4C6D7;
+  --pink-deep: #E58FB0;
+  --blue: #BFD7EA;
+  --blue-deep: #6C9BC4;
+  --success: #5BAA7C;
+  --danger: #D9534F;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-text text-base leading-relaxed;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif text-text tracking-tight;
+  }
+}
+
+/* Accessible touch targets (min 44px on mobile) */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Subtle motion */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in {
+    animation: fadeIn 200ms ease-in-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { requireAuth, requireAdmin } from "../../middleware/auth";
+import { adminProductsRouter } from "./products";
+import { adminCategoriesRouter } from "./categories";
+import { adminSettingsRouter } from "./settings";
+
+export const adminRouter = Router();
+
+// All /admin/* routes require a valid session AND the admin custom claim.
+adminRouter.use(requireAuth, requireAdmin);
+
+adminRouter.use("/products", adminProductsRouter);
+adminRouter.use("/categories", adminCategoriesRouter);
+adminRouter.use("/settings", adminSettingsRouter);

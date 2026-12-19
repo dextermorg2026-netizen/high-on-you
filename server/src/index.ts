@@ -1,0 +1,93 @@
+import express, { Request, Response } from "express";
+import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import dotenv from "dotenv";
+import { apiRouter } from "./routes";
+import { errorHandler } from "./middleware/errorHandler";
+import { getFirebaseAdmin } from "./lib/firebaseAdmin";
+
+dotenv.config();
+
+// Attempt Firebase Admin initialization early
+getFirebaseAdmin();
+
+const app = express();
+const port = process.env.PORT || 8080;
+const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+
+// 1. Security Headers via Helmet
+app.use(helmet());
+
+// 2. Strict CORS allowlist
+const allowedOrigins = [
+  clientOrigin,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, webhooks)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
+    credentials: true,
+  })
+);
+
+// 3. Global Rate Limiter
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 300, // Limit each IP to 300 requests per 15 minutes
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: "RATE_LIMIT_EXCEEDED",
+      message: "Too many requests. Please try again later.",
+    },
+  },
+});
+app.use(globalLimiter);
+
+// 4. Body Parsers (with raw body buffer preserved for webhook signature checks)
+app.use(
+  express.json({
+    limit: "1mb",
+    verify: (req: Request, _res: Response, buf: Buffer) => {
+      // Preserve raw body on request object for Razorpay webhook verification
+      (req as unknown as { rawBody?: Buffer }).rawBody = buf;
+    },
+  })
+);
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// 5. Mount API Routes at /api/v1
+app.use("/api/v1", apiRouter);
+
+// 6. 404 Not Found Handler
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    error: {
+      code: "NOT_FOUND",
+      message: "The requested API endpoint does not exist.",
+    },
+  });
+});
+
+// 7. Global Centralized Error Handler
+app.use(errorHandler);
+
+// Start server
+if (process.env.NODE_ENV !== "test") {
+  app.listen(port, () => {
+    console.log(`[Server] Art Store API running on port ${port} (mode: ${process.env.NODE_ENV || "development"})`);
+  });
+}
+
+export default app;
